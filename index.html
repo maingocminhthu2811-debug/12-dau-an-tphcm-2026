@@ -523,18 +523,8 @@
   <!-- STICKY NAVIGATION BAR (HIỆN KHI CUỘN QUA HERO)            -->
   <!-- ========================================================= -->
   <header id="sticky-nav" class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <a href="#hero" class="flex items-center gap-2 shrink-0 group">
-        <span class="w-7 h-7 rounded-lg bg-[#D91E2A] text-white num-font font-bold text-xs flex items-center justify-center shadow-sm">12</span>
-        <span class="num-font font-bold text-xs sm:text-sm tracking-tight text-slate-900 hidden sm:inline">TPHCM 2026</span>
-      </a>
-
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-center gap-3">
       <nav id="sticky-pills" aria-label="Điều hướng 12 dấu ấn" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1 px-1"></nav>
-
-      <button type="button" onclick="openIndexDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-700 transition shrink-0 cursor-pointer">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-        <span>Mục lục</span>
-      </button>
     </div>
     <div class="w-full h-[3px] bg-slate-100">
       <div id="scroll-progress" class="h-full w-0 transition-[width,background-color] duration-150" style="background-color: #D91E2A;"></div>
@@ -598,22 +588,6 @@
 
       <!-- 6 KHUNG ẢNH BO GÓC VIỀN VÀNG (CHỈ TRƯNG BÀY, KHÔNG DẪN LINK) -->
       <div id="hero-collage-grid" class="hero-collage-stage" aria-label="Hình ảnh tiêu biểu 12 dấu ấn TPHCM 2026"></div>
-    </div>
-  </section>
-
-  <!-- ========================================================= -->
-  <!-- 1B. THANH 12 DẤU ẤN NỔI BẬT (NẰM NGAY TRÊN SAPO)          -->
-  <!-- ========================================================= -->
-  <section id="quick-strip" class="relative z-20 bg-gradient-to-b from-[#FFFBF5] via-white to-white border-b border-slate-200/70">
-    <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-5 sm:pb-6">
-      <div id="hero-12-strip" class="hero-12-strip" aria-label="12 dấu ấn nổi bật của TPHCM năm 2026"></div>
-
-      <!-- Mũi tên cuộn xuống Sapo gọn nhẹ -->
-      <div class="flex justify-center mt-4">
-        <a href="#sapo" aria-label="Cuộn xuống bài viết" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white border border-slate-200/90 text-slate-700 hover:bg-[#D91E2A] hover:text-white hover:border-[#D91E2A] transition shadow-sm">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-        </a>
-      </div>
     </div>
   </section>
 
@@ -814,9 +788,6 @@
           "Kỷ niệm 50 năm không chỉ là dịp nhìn lại chặng đường xây dựng và phát triển mà còn khơi dậy tinh thần đoàn kết, năng động, sáng tạo, nghĩa tình, ý chí tự lực, tự cường và khát vọng cống hiến của các tầng lớp Nhân dân, nhất là thế hệ trẻ; tiếp nối truyền thống Thành phố vì cả nước, cùng cả nước."
         ],
         photos: [
-          // Slot ảnh kỷ niệm 50 năm Thành phố mang tên Bác (có thể thay file ảnh sự kiện 2-7 sau tại đây)
-          { id: "1p_1iza8-opf5lc87NMfTm7U2pFLifCvs", file: "TP HCM 4.jpg", caption: "Toàn cảnh không gian đô thị hiện đại của Thành phố Hồ Chí Minh sau nửa thế kỷ xây dựng và phát triển. Ảnh: HOÀNG TRIỀU" },
-          { id: "1kC08Dv4M74dNcEWB4qnx_DWzD9dpFDdB", file: "Pháo hoa mừng ngày văn hoá. Ảnh HOÀNG TRIỀU_1.jpg", caption: "Pháo hoa nghệ thuật thắp sáng bầu trời Thành phố mang tên Bác trong chuỗi sự kiện kỷ niệm trọng đại năm 2026. Ảnh: HOÀNG TRIỀU" },
           { id: "16Feso3nhusjPgpzVzGqR7wMog5L9lBFd", file: "IMG_9252.jpg", caption: "Diện mạo năng động, hiện đại của Thành phố mang tên Bác bước vào kỷ nguyên phát triển mới. Ảnh: HOÀNG TRIỀU" },
           { id: "1x5QxM2JPADHfpwWlK-5sDTerzQKMHAIQ", file: "TPHCM 12.jpg", caption: "Không gian đô thị rộng mở, kết nối đa tầng khẳng định tầm vóc Thành phố Hồ Chí Minh sau 50 năm. Ảnh: HOÀNG TRIỀU" }
         ]
@@ -883,7 +854,7 @@
         titleSub: "Đặc biệt hành trình tri ân từ Công viên Lê Thị Riêng – lan tỏa đạo lý “Uống nước nhớ nguồn”",
         kpis: [
           { target: 500, decimals: 0, prefix: "", suffix: " ngày đêm", label: "Chiến dịch tìm kiếm, quy tập và xác định danh tính hài cốt liệt sĩ" },
-          { target: 1194, decimals: 0, prefix: "", suffix: "", label: "Hài cốt liệt sĩ đã quy tập đến ngày 3-12 (384 hài cốt có di vật)" },
+          { target: 1194, decimals: 0, prefix: "", suffix: "", label: "Hài cốt liệt sĩ đã quy tập (384 hài cốt có di vật)" },
           { target: 731, decimals: 0, prefix: "", suffix: "", label: "Hài cốt liệt sĩ được truy điệu và an táng tại Nghĩa trang Liệt sĩ Thành phố" },
           { target: 7104, decimals: 0, prefix: "", suffix: "", label: "Mẫu sinh phẩm phục vụ giám định ADN được lấy tại 18/18 nghĩa trang liệt sĩ" }
         ],
@@ -944,7 +915,7 @@
           { tag: "Kết nối sân bay", name: "Tuyến cao tốc đô thị Hồ Tràm - Cảng hàng không quốc tế Long Thành" },
           { tag: "Vành đai", name: "Các dự án thành phần Vành đai 4" },
           { tag: "Chỉnh trang đô thị", name: "Dự án Tham Lương – Bến Cát – rạch Nước Lên" },
-          { tag: "Kinh tế biển", name: "Khu Thương mại tự do gắn cảng biển Cái Mép Hạ kết nối cảng nước sâu Cái Mép - Thị Vải" }
+          { tag: "Kinh tế biển", name: "Khu Thương mại tự do gắn cảng biển Cái Mép Hạ" }
         ],
         paragraphs: [
           "Năm 2026 ghi dấu sự chuyển động mạnh mẽ của hạ tầng giao thông thành phố với việc khởi công, triển khai hàng loạt công trình chiến lược như đường vượt biển Cần Giờ - Vũng Tàu, cao tốc TPHCM - Mộc Bài, cầu đường Bình Tiên, tuyến cao tốc đô thị Hồ Tràm - Cảng hàng không quốc tế Long Thành và các dự án thành phần Vành đai 4.",
@@ -1072,8 +1043,8 @@
         kpis: [
           { target: 19.62, decimals: 2, prefix: "↓ ", suffix: "%", label: "Số người nghiện và người sử dụng trái phép chất ma túy so với cuối năm 2025" },
           { target: 6936, decimals: 0, prefix: "", suffix: " vụ", label: "Khám phá, xử lý tội phạm ma túy" },
-          { target: 16304, decimals: 0, prefix: "", suffix: " bị can", label: "Bị can bị khởi tố" },
-          { target: 785, decimals: 0, prefix: "Hơn ", suffix: " kg", label: "Ma túy các loại bị thu giữ" },
+          { target: 16304, decimals: 0, prefix: "", suffix: "", label: "Bị can bị khởi tố" },
+          { target: 785, decimals: 0, prefix: "> ", suffix: " kg", label: "Ma túy các loại bị thu giữ" },
           { target: 168, decimals: 0, prefix: "", suffix: "/168", label: "Xã, phường, đặc khu triển khai hệ thống giám sát, chỉ đạo, điều hành số" },
           { target: 46, decimals: 0, prefix: "", suffix: " điểm", label: "Không gian tuyên truyền, giáo dục cộng đồng (11 điểm đã vận hành, 35 điểm đang xây dựng)" }
         ],
@@ -1450,7 +1421,7 @@
                   <path d="M40 52C40 47.8 43.1 45 47 45C50.9 45 54 47.8 54 52" fill="#A7F3D0"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">NĂM 2050, DỰ BÁO DÂN SỐ</div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">NĂM 2050,<br> DỰ BÁO DÂN SỐ</div>
                   <div class="num-font font-bold text-lg sm:text-[1.2rem] xl:text-[1.35rem] text-white leading-tight mt-0.5 whitespace-nowrap">
                     ${animatedNumHtml(27, 0, "> ", " triệu người")}
                   </div>
@@ -1591,14 +1562,8 @@
                     </svg>
                   </div>
                   <div class="text-center sm:text-left flex-1">
-                    <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-100 leading-snug">
-                      Chiến dịch tìm kiếm, quy tập và xác định danh tính hài cốt liệt sĩ
-                    </div>
-                    <div class="num-font font-bold text-2xl sm:text-3xl leading-tight mt-1">
-                      ${animatedNumHtml(500, 0, "", " NGÀY ĐÊM")}
-                    </div>
-                    <div class="mt-2 inline-block rounded-xl bg-white/15 border border-white/25 px-3 py-1.5 text-[11px] sm:text-xs text-amber-50 leading-relaxed">
-                      Hành trình tri ân từ Công viên Lê Thị Riêng – Lan tỏa đạo lý “Uống nước nhớ nguồn”
+                    <div class="font-extrabold text-xl sm:text-2xl text-white leading-snug tracking-tight">
+                      Chiến dịch <span class="num-font">${animatedNumHtml(500, 0, "", "")}</span> ngày đêm
                     </div>
                   </div>
                 </div>
@@ -1621,7 +1586,7 @@
                     ${animatedNumHtml(1194, 0, "", "")}
                   </div>
                   <div class="text-xs text-slate-700 mt-1.5 leading-relaxed">
-                    Hài cốt liệt sĩ đã quy tập đến ngày 3-12 (384 hài cốt có di vật)
+                    Hài cốt liệt sĩ đã quy tập (384 hài cốt có di vật)
                   </div>
                 </div>
 
@@ -2324,7 +2289,7 @@
                 </svg>
                 <div class="min-w-0">
                   <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight whitespace-nowrap">
-                    ${animatedNumHtml(16304, 0, "", " bị can")}
+                    ${animatedNumHtml(16304, 0, "", "")}
                   </div>
                   <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Bị can bị khởi tố")}</div>
                 </div>
@@ -2342,7 +2307,7 @@
                 </svg>
                 <div class="min-w-0">
                   <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight whitespace-nowrap">
-                    ${animatedNumHtml(785, 0, "Hơn ", " kg")}
+                    ${animatedNumHtml(785, 0, "> ", " kg")}
                   </div>
                   <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Ma túy các loại bị thu giữ")}</div>
                 </div>
@@ -2435,7 +2400,7 @@
       const infraBlock = m.infraProjects ? `
         <div class="mt-6 pt-5 border-t border-slate-100">
           <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3.5" style="color:${m.accentDark};">
-            7 công trình hạ tầng chiến lược và kinh tế biển nổi bật
+            Các công trình hạ tầng chiến lược và kinh tế biển nổi bật
           </div>
           <div class="grid ${infraGridCols} gap-2.5">
             ${m.infraProjects.map((item, i) => `
@@ -2496,21 +2461,32 @@
         `;
       }
 
-      // DẤU ẤN 01 (Trái: 2 Ảnh xếp dọc cân đối, không KPI | Phải: Chữ) & 02, 07, 10 (Đảo chiều: Trái Chữ | Phải Ảnh + KPI/Widget)
-      const isMilestone01 = (m.num === "01");
+      // DẤU ẤN 01: Bỏ cột ảnh bên trái -> Văn bản nguyên văn toàn chiều rộng (2 cột báo chí) + 2 ảnh bên dưới
+      if (m.num === "01") {
+        const bottomPhotos01 = m.photos || [];
+        return `
+          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9">
+            ${formatVerbatimParagraphs(m.paragraphs, true)}
+          </div>
+
+          ${bottomPhotos01.length ? `
+            <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-7">
+              ${bottomPhotos01.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx, "aspect-[16/10]")).join("")}
+            </div>
+          ` : ""}
+        `;
+      }
+
+      // DẤU ẤN 02, 07, 10 (Đảo chiều: Trái Chữ | Phải Ảnh + KPI/Widget)
       const isReversed = (m.num === "02" || m.num === "07" || m.num === "10");
-      const secondLeftPhoto = isMilestone01 && m.photos && m.photos[1] ? m.photos[1] : null;
-      const bottomSubPhotos = isMilestone01 ? (m.photos ? m.photos.slice(2) : []) : subPhotos;
-      const bottomPhotoOffset = isMilestone01 ? 2 : 1;
 
       return `
         <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
           <!-- Cột Ảnh Chính & Khối Số Liệu Chạy Động -->
           <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20 space-y-5">
             ${leadPhoto ? buildPhotoCard(leadPhoto, m.num, 0, "aspect-[16/10]") : ""}
-            ${secondLeftPhoto ? buildPhotoCard(secondLeftPhoto, m.num, 1, "aspect-[16/10]") : ""}
 
-            ${isMilestone01 ? "" : ((m.num === "07" || m.num === "10") ? buildDataWidget(m) : (m.kpis && m.kpis.length ? `
+            ${(m.num === "07" || m.num === "10") ? buildDataWidget(m) : (m.kpis && m.kpis.length ? `
               <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-6">
                 ${m.hideKpiTitle ? "" : `
                   <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4" style="color:${m.accentDark};">
@@ -2529,7 +2505,7 @@
                 </div>
                 ${techBlock}
               </div>
-            ` : ""))}
+            ` : "")}
           </div>
 
           <!-- Cột Văn Bản Nguyên Văn -->
@@ -2539,9 +2515,9 @@
           </div>
         </div>
 
-        ${bottomSubPhotos.length ? `
+        ${subPhotos.length ? `
           <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-7">
-            ${bottomSubPhotos.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx + bottomPhotoOffset, "aspect-[16/10]")).join("")}
+            ${subPhotos.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx + 1, "aspect-[16/10]")).join("")}
           </div>
         ` : ""}
       `;
