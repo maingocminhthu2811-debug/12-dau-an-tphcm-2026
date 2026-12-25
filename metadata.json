@@ -1,0 +1,6 @@
+{
+  "name": "12 Dấu Ấn Nổi Bật Của TPHCM Năm 2026",
+  "description": "Chuyên trang báo chí tương tác giới thiệu 12 dấu ấn nổi bật của Thành phố Hồ Chí Minh năm 2026 trên các lĩnh vực chính trị, kinh tế, xã hội, văn hóa, khoa học, quốc phòng, an ninh và đối ngoại.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
