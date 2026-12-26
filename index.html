@@ -43,8 +43,6 @@
     };
 
     window.__HERO_BG_FILE__ = "TPHCM._a_nh_HOA_NG_TRIE__U_27_d09ab90d.jpg";
-    window.__HERO_BG_FALLBACK_DRIVE__ = "";
-    window.__HERO_BG_FALLBACK_LH3__ = "";
 
     function handleHeroBgFallback(img) {
       const stage = parseInt(img.dataset.stage || "0", 10);
@@ -55,12 +53,6 @@
       } else if (stage === 1) {
         img.dataset.stage = "2";
         img.src = `./assets/aistudio/${enc}`;
-      } else if (stage === 2 && window.__HERO_BG_FALLBACK_DRIVE__) {
-        img.dataset.stage = "3";
-        img.src = window.__HERO_BG_FALLBACK_DRIVE__;
-      } else if (stage === 3 && window.__HERO_BG_FALLBACK_LH3__) {
-        img.dataset.stage = "4";
-        img.src = window.__HERO_BG_FALLBACK_LH3__;
       } else {
         img.onerror = null;
         img.style.display = "none";
@@ -79,8 +71,11 @@
 
     html,
     body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
       overflow-x: hidden;
-      overflow-x: clip;
+      overflow-y: auto;
     }
 
     body {
@@ -94,9 +89,19 @@
       min-width: 0;
     }
 
+    p,
+    h1,
+    h2,
+    h3,
+    figcaption,
+    a {
+      overflow-wrap: break-word;
+    }
+
     a,
     .prose-verbatim p,
-    figcaption {
+    figcaption,
+    #lightbox-caption {
       overflow-wrap: anywhere;
       word-break: break-word;
     }
@@ -115,6 +120,13 @@
     img {
       -webkit-user-drag: none;
       user-drag: none;
+      -webkit-touch-callout: none;
+    }
+
+    figure button,
+    #lightbox-modal {
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     /* Chuẩn hóa tâm biến đổi SVG trên Safari/WebKit */
@@ -140,14 +152,36 @@
     #sticky-nav {
       background-color: rgba(255, 255, 255, 0.92);
       color: #1E293B;
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
       -webkit-user-select: none;
       user-select: none;
     }
     #sapo,
-    footer,
-    #index-drawer {
+    footer {
       background-color: #FFFFFF;
       color: #1E293B;
+    }
+    #sapo p {
+      color: #1E293B;
+    }
+    footer p {
+      color: #475569;
+    }
+    .milestone-section {
+      color: #1E293B;
+      overflow-x: clip;
+    }
+    .milestone-section .bg-white {
+      background-color: #FFFFFF;
+    }
+    figure {
+      background-color: #FFFFFF;
+      color: #1E293B;
+    }
+    figure figcaption {
+      background-color: #FFFFFF;
+      color: #475569;
     }
 
     .num-font {
@@ -171,6 +205,7 @@
       font-weight: 900;
       letter-spacing: -0.045em;
       line-height: 0.9;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -281,9 +316,12 @@
       }
     }
 
-    @media (hover: none) {
+    @media (hover: none), (pointer: coarse) {
       figure.group:hover img {
         transform: none !important;
+      }
+      figure.group:hover .zoom-hover-badge {
+        opacity: 0 !important;
       }
     }
 
@@ -418,7 +456,9 @@
       letter-spacing: -0.05em;
       opacity: 0.11;
       pointer-events: none;
+      -webkit-user-select: none;
       user-select: none;
+      max-width: 100%;
       z-index: 0;
     }
 
@@ -492,26 +532,11 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Quick Index Drawer */
-    #index-backdrop {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-    }
-    #index-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    #index-drawer {
-      transform: translateX(100%);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #index-drawer.open {
-      transform: translateX(0);
-    }
-
     /* Fullscreen Editorial Lightbox */
     #lightbox-modal {
+      background-color: rgba(2, 6, 23, 0.95);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -531,7 +556,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-center gap-3">
       <nav id="sticky-pills" aria-label="Điều hướng 12 dấu ấn" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1 px-1"></nav>
     </div>
-    <div class="w-full h-[3px] bg-slate-100">
+    <div class="w-full h-[3px] bg-slate-100" style="background-color:#F1F5F9;">
       <div id="scroll-progress" class="h-full w-0 transition-[width,background-color] duration-150" style="background-color: #D91E2A;"></div>
     </div>
   </header>
@@ -645,42 +670,25 @@
   </footer>
 
   <!-- ========================================================= -->
-  <!-- QUICK INDEX DRAWER (MỤC LỤC TRƯỢT 12 DẤU ẤN)              -->
-  <!-- ========================================================= -->
-  <div id="index-backdrop" onclick="closeIndexDrawer()" class="fixed inset-0 z-[80] bg-slate-950/50 backdrop-blur-sm"></div>
-  <aside id="index-drawer" aria-label="Mục lục 12 dấu ấn" class="fixed top-0 right-0 bottom-0 z-[90] w-full max-w-md bg-white shadow-2xl flex flex-col">
-    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-      <div>
-        <div class="num-font font-bold text-base text-slate-900">MỤC LỤC 12 DẤU ẤN 2026</div>
-        <div class="text-xs text-slate-500">Chọn nhanh dấu ấn để chuyển tới ngay</div>
-      </div>
-      <button type="button" onclick="closeIndexDrawer()" aria-label="Đóng mục lục" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer" style="background-color:#F1F5F9;color:#334155;">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-      </button>
-    </div>
-    <div id="drawer-list" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-white"></div>
-  </aside>
-
-  <!-- ========================================================= -->
   <!-- FULLSCREEN EDITORIAL LIGHTBOX (IFRAME-AWARE)              -->
   <!-- ========================================================= -->
   <div id="lightbox-modal" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex flex-col justify-center p-4 sm:p-6 select-none" role="dialog" aria-modal="true" aria-label="Xem ảnh toàn màn hình">
-    <div id="lightbox-panel" class="w-full max-w-6xl mx-auto flex flex-col justify-between max-h-[92vh]">
+    <div id="lightbox-panel" class="w-full max-w-6xl mx-auto flex flex-col justify-between max-h-[92vh] min-h-0">
       <!-- Top Bar -->
-      <div class="flex items-center justify-between text-white w-full mb-3">
-        <div id="lightbox-counter" class="num-font text-sm font-bold text-slate-300">1 / 6</div>
+      <div class="flex items-center justify-between text-white w-full mb-3 shrink-0">
+        <div id="lightbox-counter" class="num-font text-sm font-bold text-slate-300" style="color:#CBD5E1;">1 / 6</div>
         <button type="button" onclick="closeLightbox()" aria-label="Đóng" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition cursor-pointer" style="background-color:rgba(255,255,255,0.16);color:#FFFFFF;">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
         </button>
       </div>
 
       <!-- Main Image + Prev/Next -->
-      <div class="relative flex items-center justify-center my-2 w-full">
+      <div class="relative flex items-center justify-center my-2 w-full min-h-0 flex-1">
         <button type="button" onclick="stepLightbox(-1)" aria-label="Ảnh trước" class="absolute left-0 sm:left-2 z-10 w-11 h-11 rounded-full bg-black/55 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer" style="background-color:rgba(0,0,0,0.58);color:#FFFFFF;">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
         </button>
 
-        <img id="lightbox-img" src="" alt="" draggable="false" decoding="async" referrerpolicy="no-referrer" class="max-h-[70vh] max-w-full rounded-xl object-contain shadow-2xl pointer-events-none">
+        <img id="lightbox-img" src="" alt="" width="1600" height="1000" draggable="false" decoding="async" referrerpolicy="no-referrer" class="max-h-[70vh] max-w-full w-auto h-auto rounded-xl object-contain shadow-2xl pointer-events-none">
 
         <button type="button" onclick="stepLightbox(1)" aria-label="Ảnh tiếp theo" class="absolute right-0 sm:right-2 z-10 w-11 h-11 rounded-full bg-black/55 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer" style="background-color:rgba(0,0,0,0.58);color:#FFFFFF;">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg>
@@ -688,7 +696,7 @@
       </div>
 
       <!-- Caption -->
-      <div class="max-w-4xl w-full mx-auto text-center pt-3">
+      <div class="max-w-4xl w-full mx-auto text-center pt-3 shrink-0">
         <p id="lightbox-caption" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium" style="color:#F1F5F9;"></p>
       </div>
     </div>
@@ -718,6 +726,9 @@
       if (window.parentIFrame && typeof window.parentIFrame.size === "function") {
         window.parentIFrame.size();
       }
+      if (typeof window.sendHeight === "function") {
+        window.sendHeight();
+      }
     }
 
     function getImgSrc(photo, isFull) {
@@ -731,18 +742,24 @@
       return `${ASSET_CONFIG.PRIMARY_DIR}${encodeURIComponent(photo.file || "")}`;
     }
 
-    function handleImgFallback(img, encodedFile, id, isFull) {
-      const stage = parseInt(img.dataset.stage || "0", 10);
+    function handleImgFallback(img, encodedFile, id, isFull, encodedAltFile) {
+      const stage = img.dataset.stage || "0";
       const width = isFull ? ASSET_CONFIG.FULL_WIDTH : ASSET_CONFIG.GRID_WIDTH;
 
-      if (stage === 0 && encodedFile) {
+      if (stage === "0" && encodedFile) {
         img.dataset.stage = "1";
         img.src = `${ASSET_CONFIG.ALT_DIR}${encodedFile}`;
-      } else if (stage === 1 && id) {
+      } else if (stage === "1" && encodedAltFile) {
+        img.dataset.stage = "1b";
+        img.src = `${ASSET_CONFIG.PRIMARY_DIR}${encodedAltFile}`;
+      } else if (stage === "1b" && encodedAltFile) {
         img.dataset.stage = "2";
-        img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${width}`;
-      } else if (stage === 2 && id) {
+        img.src = `${ASSET_CONFIG.ALT_DIR}${encodedAltFile}`;
+      } else if ((stage === "1" || stage === "2") && id) {
         img.dataset.stage = "3";
+        img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${width}`;
+      } else if (stage === "3" && id) {
+        img.dataset.stage = "4";
         img.src = `https://lh3.googleusercontent.com/d/${id}=w${width}`;
       } else {
         img.onerror = null;
@@ -805,10 +822,7 @@
           "Chuỗi hoạt động kỷ niệm được tổ chức sâu rộng, nổi bật là lễ kỷ niệm cấp Thành phố, chương trình nghệ thuật “TPHCM – Sáng mãi tên Người”, triển lãm ảnh tư liệu lịch sử, cùng 331 công trình, phần việc hướng đến nâng cao chất lượng sống của người dân. Nhiều công trình hạ tầng giao thông, đô thị trọng điểm được khởi công, triển khai.",
           "Kỷ niệm 50 năm không chỉ là dịp nhìn lại chặng đường xây dựng và phát triển mà còn khơi dậy tinh thần đoàn kết, năng động, sáng tạo, nghĩa tình, ý chí tự lực, tự cường và khát vọng cống hiến của các tầng lớp Nhân dân, nhất là thế hệ trẻ; tiếp nối truyền thống Thành phố vì cả nước, cùng cả nước."
         ],
-        photos: [
-          { id: "16Feso3nhusjPgpzVzGqR7wMog5L9lBFd", file: "IMG_9252.jpg", caption: "Diện mạo năng động, hiện đại của Thành phố mang tên Bác bước vào kỷ nguyên phát triển mới. Ảnh: HOÀNG TRIỀU" },
-          { id: "1x5QxM2JPADHfpwWlK-5sDTerzQKMHAIQ", file: "TPHCM 12.jpg", caption: "Không gian đô thị rộng mở, kết nối đa tầng khẳng định tầm vóc TPHCM sau 50 năm. Ảnh: HOÀNG TRIỀU" }
-        ]
+        photos: []
       },
       {
         num: "02",
@@ -832,9 +846,10 @@
           "Đột phá thể chế mở ra cơ hội để thành phố đổi mới quản trị, nâng cao năng lực cạnh tranh, hiện thực hóa các mục tiêu phát triển, giải quyết hiệu quả những vấn đề đặt ra từ thực tiễn và phục vụ người dân, doanh nghiệp ngày càng tốt hơn."
         ],
         photos: [
-          { id: "1CuU_7NRb6NfHRcP52wcda0gexulbSw9J", file: "Saigon Marina IFC. 2.jpg", caption: "Tòa tháp Saigon Marina IFC – biểu tượng mới cho khát vọng đột phá thể chế và trung tâm tài chính quốc tế tại TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1zMMbbWphlg0kf4nLRBwvPbteEsyJ-5tM", file: "Saigon Marina IFC. 3.jpg", caption: "Diện mạo khu vực trung tâm đô thị năng động, sẵn sàng đón đầu các cơ chế, chính sách đặc thù. Ảnh: HOÀNG TRIỀU" },
-          { id: "16Feso3nhusjPgpzVzGqR7wMog5L9lBFd", file: "IMG_9252.jpg", caption: "Không gian phát triển mới của TPHCM trong kỷ nguyên đổi mới quản trị đô thị. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Saigon Marina IFC. 2.jpg", caption: "Tòa tháp Saigon Marina IFC – biểu tượng mới cho khát vọng đột phá thể chế và trung tâm tài chính quốc tế tại TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "TP HCM 4.jpg", caption: "Toàn cảnh không gian đô thị hiện đại của TPHCM trong kỷ nguyên phát triển mới. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "TPHCM 12.jpg", caption: "Hệ thống giao thông kết nối đa tầng tạo động lực bứt phá cho đô thị trung tâm. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Saigon Marina IFC. 3.jpg", caption: "Pháo hoa rực sáng bên tòa tháp Saigon Marina IFC, đánh dấu bước chuyển mình của TPHCM. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -854,9 +869,10 @@
           "Tăng trưởng kinh tế hai con số, thu ngân sách vượt mốc một triệu tỷ đồng và sự bứt phá của ngành du lịch cho thấy sức bật của nền kinh tế thành phố trong không gian phát triển mới, tiếp tục khẳng định vai trò đầu tàu kinh tế, tạo thêm nguồn lực đầu tư hạ tầng, chăm lo an sinh xã hội và nâng cao chất lượng sống của người dân."
         ],
         photos: [
-          { id: "1wG5Ijnfl-j_WrRrDEfmQAMF4MAwLWyXZ", file: "Dây chuyền sản xuất.jpg", caption: "Hoạt động sản xuất hàng xuất khẩu nhộn nhịp tại Công ty Cổ phần Hợp tác và Phát triển Savimex. Ảnh: HOÀNG TRIỀU" },
-          { id: "1LlUNk3UsjbP_gnjUndrc2B2xa8hOpx31", file: "Đơn vị chủ nhà TPHCM 1.jpg", caption: "Đông đảo người dân và du khách tham quan, mua sắm tại Festival OCOP Việt Nam 2026 trên Phố đi bộ Nguyễn Huệ. Ảnh: HOÀNG TRIỀU" },
-          { id: "1Jj8ATmgDFA1AvadaqmknOU0McChJ4_4Y", file: "Mua sắm Tết siêu thị 1.jpg", caption: "Sức mua sôi động tại hệ thống thương mại hiện đại trên địa bàn TPHCM năm 2026. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Sản xuất5.jpg", caption: "Dây chuyền sản xuất công nghiệp hiện đại hoạt động nhộn nhịp tại TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Đóng gói giường xuất khẩu 2.jpg", caption: "Hoạt động sản xuất, đóng gói hàng xuất khẩu tăng tốc tại doanh nghiệp TPHCM năm 2026. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Đơn vị chủ nhà TPHCM 1.jpg", caption: "Đông đảo người dân và du khách tham quan, mua sắm tại Festival OCOP Việt Nam 2026 trên Phố đi bộ Nguyễn Huệ. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Mua sắm Tết siêu thị 2.jpg", caption: "Sức mua sôi động tại hệ thống thương mại, siêu thị hiện đại trên địa bàn TPHCM. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -884,11 +900,11 @@
           "Hành trình tri ân thể hiện trách nhiệm với lịch sử, đạo lý uống nước nhớ nguồn, đền ơn đáp nghĩa và bản sắc nghĩa tình của thành phố, góp phần bồi đắp lòng yêu nước, giáo dục truyền thống cho các thế hệ hôm nay và mai sau."
         ],
         photos: [
-          { id: "1xbrFmiDs2mVjNCH_Jm9DjCmajw2Q6j7h", file: "Người dân 1-1.jpg", caption: "Người dân thành kính cầm hoa trắng tiễn đưa các Anh hùng liệt sĩ trước Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
-          { id: "1hxNRBiweXHSjM3yplRdo-11qrriGyTfd", file: "Tổng Bí thư, Chủ tịch nước Tô Lâm 10.jpg", caption: "Tổng Bí thư, Chủ tịch nước Tô Lâm thăm, kiểm tra khu vực tìm kiếm, quy tập hài cốt liệt sĩ tại Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
-          { id: "1yLZRuqpP6x5RLm2JEqlwBsegSd4Wy9K3", file: "Dùng radar 1.jpg", caption: "Lực lượng chức năng dùng radar xuyên đất rà từng mét đất tìm kiếm hài cốt liệt sĩ tại Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
-          { id: "1JlewfhXOfdHMuMBgps49VB7rl1ubaWhp", file: "Bí thư Trần Lưu Quang 4.jpg", caption: "Bí thư Thành ủy Trần Lưu Quang tham quan khu vực trưng bày tư liệu quá trình tìm kiếm, quy tập hài cốt liệt sĩ. Ảnh: HOÀNG TRIỀU" },
-          { id: "1sI5Xb4MRKu2YKYTFLnqywRwCqTCo9hy7", file: "Người dân 2-1.jpg", caption: "Dòng người xúc động đứng dọc tuyến đường tiễn đưa các Anh hùng liệt sĩ về nơi an nghỉ cuối cùng. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Người dân 1-1.jpg", altFile: "Người dân 3.jpg", caption: "Người dân thành kính cầm hoa trắng tiễn đưa các Anh hùng liệt sĩ trước Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Tổng Bí thư, Chủ tịch nước Tô Lâm 10.jpg", caption: "Tổng Bí thư, Chủ tịch nước Tô Lâm thăm, kiểm tra khu vực tìm kiếm, quy tập hài cốt liệt sĩ tại Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Dùng radar 1.jpg", caption: "Lực lượng chức năng dùng radar xuyên đất rà từng mét đất tìm kiếm hài cốt liệt sĩ tại Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Bí thư Trần Lưu Quang 4.jpg", caption: "Bí thư Thành ủy Trần Lưu Quang tham quan khu vực trưng bày tư liệu quá trình tìm kiếm, quy tập hài cốt liệt sĩ. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Người dân 2-1.jpg", altFile: "Người dân 2.jpg", caption: "Dòng người xúc động đứng dọc tuyến đường tiễn đưa các Anh hùng liệt sĩ về nơi an nghỉ cuối cùng. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -909,9 +925,9 @@
           "Tầm nhìn 100 năm đặt nền móng cho sự phát triển bền vững của thành phố, hướng đến một đô thị văn minh, hiện đại, có năng lực cạnh tranh quốc tế và chất lượng sống cao."
         ],
         photos: [
-          { id: "1yOFu9HpfKDhEf4aabQP7k2Cjs5-x1jtY", file: "Đoàn văn nghệ sĩ 1.jpg", caption: "Triển lãm “Quy hoạch tổng thể TPHCM thời kỳ 2025-2050, tầm nhìn 100 năm” tại Trung tâm Triển lãm Quy hoạch Thành phố. Ảnh: HOÀNG TRIỀU" },
-          { id: "1iX02pDfUXJ2qdTaD4vN8MS5SwvRDWKDQ", file: "Đoàn văn nghệ sĩ 4.jpg", caption: "Đoàn văn nghệ sĩ TPHCM tham quan mô hình định hướng siêu đô thị đa cực, đa trung tâm. Ảnh: HOÀNG TRIỀU" },
-          { id: "1-Rm3hy2p0Ll8FaDwbve1l7Bm5Pj29B5v", file: "Đoàn văn nghệ sĩ 7.jpg", caption: "Khách tham quan tìm hiểu các phân khu chức năng, không gian xanh và hạ tầng kết nối trong quy hoạch tầm nhìn 100 năm. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Đoàn văn nghệ sĩ 5.jpg", caption: "Toàn cảnh sa bàn triển lãm Quy hoạch tổng thể TPHCM thời kỳ 2025-2050, tầm nhìn 100 năm. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Đoàn văn nghệ sĩ 6.jpg", caption: "Góc nhìn toàn cảnh không gian trưng bày định hướng siêu đô thị đa cực, đa trung tâm. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Đoàn văn nghệ sĩ 2.jpg", caption: "Đoàn văn nghệ sĩ TPHCM tìm hiểu các phân khu chức năng và hạ tầng kết nối trong quy hoạch mới. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -942,11 +958,7 @@
           "Việc triển khai Khu Thương mại tự do gắn với cảng biển Cái Mép Hạ là một dấu mốc quan trọng trong chiến lược phát triển kinh tế biển của thành phố mới. Với lợi thế cảng nước sâu Cái Mép - Thị Vải, kết nối với hệ thống giao thông liên vùng và sân bay Long Thành, khu vực này có tiềm năng trở thành trung tâm logistics, thương mại, công nghiệp và dịch vụ quốc tế.",
           "Những công trình này hướng đến tăng cường kết nối liên vùng, phát huy lợi thế kinh tế biển, mở rộng không gian phát triển, tạo động lực tăng trưởng mới và từng bước nâng cao chất lượng hạ tầng đô thị."
         ],
-        photos: [
-          { id: "1x5QxM2JPADHfpwWlK-5sDTerzQKMHAIQ", file: "TPHCM 12.jpg", caption: "Hệ thống hạ tầng đô thị và giao thông kết nối hiện đại tạo trục động lực phát triển mới cho TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1BCp1ScCMo_CkyhWsIrOyGjoDc5yZS1Vh", file: "IMG_9252.jpg", caption: "Định hướng mở rộng mạng lưới giao thông liên vùng và không gian kinh tế biển chiến lược của siêu đô thị. Ảnh: HOÀNG TRIỀU" },
-          { id: "18IPmClLfFQCkhH4qqT6DrYFWSTDy4Mue", file: "Saigon Marina IFC. 2.jpg", caption: "Các trục kết nối liên vùng, cảng nước sâu và sân bay quốc tế mở ra cực tăng trưởng mới. Ảnh: HOÀNG TRIỀU" }
-        ]
+        photos: []
       },
       {
         num: "07",
@@ -978,11 +990,7 @@
           "Đô thị Khoa học Công nghệ Bắc TPHCM với vùng lõi khoảng 220 ha được định hướng trở thành không gian kết nối các viện nghiên cứu, trường đại học, trung tâm nghiên cứu – phát triển và doanh nghiệp công nghệ cao. Trong năm, TPHCM đã phê duyệt quy hoạch chi tiết Khu Công nghệ số tập trung Bình Dương và chủ trương chuyển đổi công năng Trung tâm Hành chính tỉnh Bình Dương trước đây thành Trung tâm Khoa học Công nghệ.",
           "Đây là bước đặt nền móng cho quá trình chuyển đổi mô hình tăng trưởng, lấy tri thức, khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số làm động lực nâng cao năng suất, chất lượng và năng lực cạnh tranh của nền kinh tế."
         ],
-        photos: [
-          { id: "1x1U7lFm_tFGCOSFFgjTW6Zg6P9sUlGe3", file: "Nhân viên công nghệ.jpg", caption: "Đội ngũ kỹ sư công nghệ làm việc trong không gian sáng tạo tại Khu Công nghệ cao TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1mxGv6K46VTM1IOxTshKQUOPevUwKEy0n", file: "Nhân viên VNG 2.jpg", caption: "Môi trường nghiên cứu, phát triển sản phẩm số hiện đại tại trụ sở VNG Campus ở TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1GbpWER6sFXjk-v4QqER037ZDAgrwJCo-", file: "Nhân viên công nghệ 2.jpg", caption: "Nguồn nhân lực công nghệ cao là hạt nhân kiến tạo hệ sinh thái đổi mới sáng tạo và chuyển đổi số. Ảnh: HOÀNG TRIỀU" }
-        ]
+        photos: []
       },
       {
         num: "08",
@@ -1004,9 +1012,10 @@
           "Những nỗ lực đồng bộ trên các lĩnh vực giáo dục, y tế, giao thông, môi trường và an sinh xã hội thể hiện định hướng phát triển nhất quán của thành phố. Đó là không chỉ chú trọng tăng trưởng kinh tế mà còn chuyển hóa thành quả tăng trưởng thành những lợi ích thiết thực cho người dân, lấy chất lượng sống và hạnh phúc của Nhân dân làm thước đo của sự phát triển."
         ],
         photos: [
-          { id: "1HKQQKCoNNY8ybvwsr6DOPf5V-DfjLVxM", file: "Học sinh 1.jpg", caption: "Học sinh Trường Tiểu học Trần Hưng Đạo (Phường Cầu Ông Lãnh, TPHCM) rạng rỡ trong lớp học khang trang. Ảnh: HOÀNG TRIỀU" },
-          { id: "1i6Blw3aRBDgdpshG1aUmNSAgqxNJy1XF", file: "Khám sức khỏe miễn phí 3.jpg", caption: "Đội ngũ y bác sĩ khám sức khỏe miễn phí tận nhà cho người cao tuổi tại Phường Phú Định. Ảnh: HOÀNG TRIỀU" },
-          { id: "1TT7EEI41EMl2pS1yZjuONsq3Hv9HItek", file: "Người dân đi xe buýt miễn phí. 1.jpg", caption: "Người dân hào hứng trải nghiệm chính sách miễn phí xe buýt công cộng, thúc đẩy lối sống xanh. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Học sinh 24.jpg", caption: "Học sinh TPHCM rạng rỡ với những bộ sách giáo khoa mới trong năm học miễn học phí và miễn phí sách giáo khoa. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Khám sức khỏe miễn phí 3.jpg", caption: "Đội ngũ y bác sĩ khám sức khỏe miễn phí tận nhà cho người cao tuổi tại Phường Phú Định. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Công nhân, người lao động 10.jpg", caption: "Công nhân, người lao động được chăm lo, khám sức khỏe định kỳ miễn phí. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Người dân đi xe buýt miễn phí. 1.jpg", caption: "Người dân hào hứng trải nghiệm chính sách miễn phí xe buýt công cộng, thúc đẩy lối sống xanh. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -1040,11 +1049,11 @@
           "Những hoạt động này góp phần đưa văn hóa đến gần người dân, mở rộng không gian hưởng thụ văn hóa và vun đắp trách nhiệm chung trong xây dựng khu dân cư đoàn kết, nghĩa tình, tự quản, an toàn."
         ],
         photos: [
-          { id: "1WsPRwIEdwCD_t9s2FXz-1ArL3qdFJlBx", file: "Pháo hoa mừng ngày văn hoá. Ảnh HOÀNG TRIỀU_2.jpg", caption: "Màn pháo hoa rực rỡ chào mừng Ngày Văn hóa Việt Nam đầu tiên tại TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1adJD4d83fx3QkECuMz6Rx-6UJBpMa6AW", file: "Các hoạt động nghệ thuật 1.jpg", caption: "Người dân sôi nổi tham gia các hoạt động trải nghiệm tại Ngày hội Đại đoàn kết toàn dân tộc – Sắc màu văn hóa Việt lần thứ nhất năm 2026. Ảnh: HOÀNG TRIỀU" },
-          { id: "15VQMa0ffNJA8i_KmPDfDsYNRu00sWMxQ", file: "Bạn trẻ.jpg", caption: "Các bạn trẻ trong tà áo dài truyền thống giao lưu tại không gian văn hóa đường đi bộ Nguyễn Huệ. Ảnh: HOÀNG TRIỀU" },
-          { id: "1r0N0Pix0Hv4rsrbT1YJW-bcJcSSbPXCo", file: "Múa nón quai thao Kinh Bắ 1.jpg", caption: "Tiết mục múa nón quai thao Kinh Bắc lan tỏa bản sắc văn hóa dân tộc giữa lòng thành phố. Ảnh: HOÀNG TRIỀU" },
-          { id: "1bQeiyQy6WA9ondCnxgYtj0mjqmbVK6Pm", file: "Khách tham quan.jpg", caption: "Độc giả quét mã QR khám phá những bộ sách hay tại khu vực hội sách và chuyển đổi số cộng đồng. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Chương trình nghệ thuật 1.jpg", caption: "Trình diễn nghệ thuật 3D Mapping rực rỡ trước trụ sở UBND TPHCM chào mừng Ngày Văn hóa Việt Nam. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Pháo hoa mừng ngày văn hoá. Ảnh HOÀNG TRIỀU_2.jpg", caption: "Màn pháo hoa rực rỡ chào mừng Ngày Văn hóa Việt Nam đầu tiên tại TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Bạn trẻ.jpg", caption: "Các bạn trẻ trong tà áo dài truyền thống giao lưu tại không gian văn hóa đường đi bộ Nguyễn Huệ. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Múa nón quai thao Kinh Bắc 1.jpg", altFile: "Múa nón quai thao Kinh Bắ 1.jpg", caption: "Tiết mục múa nón quai thao Kinh Bắc lan tỏa bản sắc văn hóa dân tộc giữa lòng thành phố. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Trải nghiệm làm tò he.jpg", caption: "Người dân và thiếu nhi thích thú trải nghiệm nặn tò he tại không gian lễ hội văn hóa cộng đồng. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -1075,11 +1084,7 @@
           "Điểm nhấn nổi bật là công tác làm sạch không gian mạng, đấu tranh, xử lý các hành vi vi phạm pháp luật, phát tán thông tin sai sự thật, nội dung cổ xúy bạo lực, góp phần phòng ngừa tội phạm, bảo vệ các giá trị văn hóa, đạo đức xã hội, xây dựng môi trường số an toàn, lành mạnh. Cùng đó, triển khai đồng bộ các giải pháp bảo đảm trật tự, an toàn giao thông, phòng cháy, chữa cháy và cứu nạn, cứu hộ; đẩy mạnh ứng dụng khoa học, công nghệ, chuyển đổi số, nâng cao hiệu quả quản trị xã hội và chất lượng phục vụ Nhân dân.",
           "Những nỗ lực của thành phố trong năm qua đã góp phần giữ vững an ninh, trật tự, tạo nền tảng cho phát triển bền vững, xây dựng TPHCM văn minh, hiện đại, nghĩa tình; lấy sự bình yên, hạnh phúc của Nhân dân làm thước đo hiệu quả thành phố trong thời kỳ mới."
         ],
-        photos: [
-          { id: "1q_BBlzqJ92Jq__9GR106GXzCaIRw2L3e", file: "Saigon Marina IFC. 4.jpg", caption: "Giữ vững môi trường an ninh, trật tự, xây dựng TPHCM bình yên, văn minh và hiện đại. Ảnh: HOÀNG TRIỀU" },
-          { id: "13m3k___xML80bILGaoeDpnNnD5yplROM", file: "Đông đảo du khách 1.jpg", caption: "Nhịp sống an toàn, rộn ràng tại không gian công cộng trung tâm TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1O1WU7aYwOyfEhAPqicsKXwvxKibc8-Wy", file: "Festival 1.jpg", caption: "Người dân và du khách yên tâm thụ hưởng các sự kiện văn hóa, lễ hội lớn trong môi trường an ninh, thân thiện. Ảnh: HOÀNG TRIỀU" }
-        ]
+        photos: []
       },
       {
         num: "11",
@@ -1107,11 +1112,11 @@
           "Dấu ấn thể thao không chỉ là niềm tự hào về thành tích thi đấu mà còn lan tỏa tinh thần vượt lên chính mình, khát vọng chinh phục và lối sống khỏe mạnh trong Nhân dân."
         ],
         photos: [
-          { id: "1BnpqMuMjI3oko6gj0Z1zUrnq3q_C8g-e", file: "Khai mạc 1.jpg", caption: "Lễ Khai mạc Đại hội Thể thao toàn quốc lần thứ X năm 2026 hoành tráng tại TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1NX8HuuVNJzRSEPkrlnfYKqcWrdAbp6OI", file: "CẦU LÔNG TPHCM.jpg", caption: "Cầu lông TPHCM vỡ òa cảm xúc với cú đúp huy chương vàng đầy thuyết phục. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Khai mạc 1.jpg", caption: "Lễ Khai mạc Đại hội Thể thao toàn quốc lần thứ X năm 2026 hoành tráng tại TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "CẦU LÔNG TPHCM.jpg", caption: "Cầu lông TPHCM vỡ òa cảm xúc với cú đúp huy chương vàng đầy thuyết phục. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Ngựa vòng. Văn Vĩ Lượng (TPHCM). Ảnh HOÀNG TRIỀU_2.jpg", caption: "Vận động viên Văn Vĩ Lượng (TPHCM) thể hiện kỹ thuật điêu luyện ở nội dung ngựa vòng môn Thể dục dụng cụ. Ảnh: HOÀNG TRIỀU" },
-          { id: "1nMlVK9HDccWWkQAuXZK4votKY_ZcfHVI", file: "Trịnh Trường Vinh, 1.jpg", caption: "Kình ngư Trịnh Trường Vinh giành huy chương vàng nội dung 100 mét ngửa tại Đại hội. Ảnh: HOÀNG TRIỀU" },
-          { id: "1bKDt2U-3PFOjN_1kzH22BEaKZqHf1tGr", file: "Đấu kiếm TPHCM. Ảnh HOÀNG TRIỀU_1.jpg", caption: "Những pha tranh tài quyết liệt của đội tuyển đấu kiếm TPHCM. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Vovinam 21.jpg", caption: "Pha ra đòn đẹp mắt, đầy uy lực của vận động viên Vovinam TPHCM tại Đại hội. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Đấu kiếm TPHCM. Ảnh HOÀNG TRIỀU_6.jpg", caption: "Những pha tranh tài quyết liệt của đội tuyển đấu kiếm TPHCM. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
@@ -1135,9 +1140,10 @@
           "Các cấp, các ngành thành phố đã có nhiều chuyển biến tích cực về đổi mới tư duy, sáng tạo cách thức triển khai đối ngoại và hội nhập quốc tế, theo hướng chú trọng gắn kết giữa chính trị với kinh tế, văn hóa và khoa học công nghệ; chuyển mạnh từ mở rộng quan hệ hữu nghị sang huy động nguồn lực quốc tế phục vụ phát triển."
         ],
         photos: [
-          { id: "1AlAPSxc399MiY3mtVfimioGOJXIjXYnk", file: "Du khách tham quan TPHCM trên xe buýt 2 tầng. Ảnh HOÀNG TRIỀU_1.jpg", caption: "Du khách quốc tế thích thú khám phá đô thị TPHCM trên xe buýt 2 tầng. Ảnh: HOÀNG TRIỀU" },
-          { id: "1CzcFWMIKxRoRWbkHOYG-DOxaLxgOUlcb", file: "Du khách tại Bảo tàng TPHCM. Ảnh HOÀNG TRIỀU.jpg", caption: "Du khách tham quan, tìm hiểu di sản kiến trúc và lịch sử tại Bảo tàng TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "1FxvogaSSOzt_3UJPQX20KlrT3oSYBooG", file: "Du khách tham quan TPHCM - ảnh Hoàng Triều_1.jpg", caption: "Không gian trải nghiệm văn hóa, ẩm thực đặc sắc tại Lễ hội Văn hóa Ẩm thực Saigontourist 2026. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Du khách tham quan TPHCM trên xe buýt 2 tầng. Ảnh HOÀNG TRIỀU_1.jpg", caption: "Du khách quốc tế thích thú khám phá đô thị TPHCM trên xe buýt 2 tầng. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Du khách tham quan TPHCM - ảnh Hoàng Triều_1.jpg", caption: "Trải nghiệm du lịch đường sông ngắm toàn cảnh đô thị hiện đại dọc sông Sài Gòn. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Du khách tại Bảo tàng TPHCM. Ảnh HOÀNG TRIỀU.jpg", caption: "Du khách tham quan, tìm hiểu di sản kiến trúc và lịch sử tại Bảo tàng TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "Du khách tham quan TPHCM - ảnh Hoàng Triều_5.jpg", caption: "Sắc đỏ nổi bật của xe buýt 2 tầng đưa du khách dạo quanh trung tâm thành phố. Ảnh: HOÀNG TRIỀU" }
         ]
       }
     ];
@@ -1205,17 +1211,23 @@
     }
 
     // Thẻ ảnh báo chí (chú thích canh giữa, click mở Lightbox)
-    function buildPhotoCard(photo, milestoneNum, photoIdx, aspectClass, extraFigureClass) {
+    function buildPhotoCard(photo, milestoneNum, photoIdx, aspectClass, extraFigureClass, extraCaptionClass) {
       const ratio = aspectClass || "aspect-[16/10]";
       const figExtra = extraFigureClass || "";
-      const imgFitClass = ratio.includes("lg:flex-1") ? "lg:absolute lg:inset-0" : "";
+      const radiusClass = /\brounded-/.test(figExtra) ? "" : "rounded-2xl";
+      const captionClass = extraCaptionClass || "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white shrink-0";
+      const useAbsoluteImg = ratio.includes("lg:flex-1") || ratio.includes("lg:h-");
+      const imgFitClass = useAbsoluteImg ? "lg:absolute lg:inset-0" : "";
+      const btnShrinkClass = ratio.includes("lg:h-") ? "shrink-0" : "";
       const safeCaption = escapeHtmlAttr(photo.caption || "");
+      const encFile = encodeURIComponent(photo.file || "");
+      const encAltFile = encodeURIComponent(photo.altFile || "");
       return `
-        <figure class="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col ${figExtra}" style="background-color:#FFFFFF;">
+        <figure class="group bg-white ${radiusClass} overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col ${figExtra}" style="background-color:#FFFFFF;">
           <button
             type="button"
             onclick="openLightbox('${milestoneNum}', ${photoIdx})"
-            class="relative block w-full ${ratio} overflow-hidden bg-slate-100 cursor-zoom-in text-left select-none"
+            class="relative block w-full ${ratio} ${btnShrinkClass} overflow-hidden bg-slate-100 cursor-zoom-in text-left select-none"
             style="background-color:#F1F5F9;color:#1E293B;"
             aria-label="Phóng to ảnh: ${safeCaption}"
           >
@@ -1230,18 +1242,183 @@
               referrerpolicy="no-referrer"
               data-stage="0"
               onload="notifyIframeResize()"
-              onerror="handleImgFallback(this, '${encodeURIComponent(photo.file || '')}', '${photo.id || ''}', false)"
+              onerror="handleImgFallback(this, '${encFile}', '${photo.id || ''}', false, '${encAltFile}')"
               class="w-full h-full object-cover ${imgFitClass} pointer-events-none transition-transform duration-500 group-hover:scale-105"
             />
-            <span class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none" aria-hidden="true">
+            <span class="zoom-hover-badge absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none" style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             </span>
           </button>
-          <figcaption class="px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white shrink-0" style="background-color:#FFFFFF;color:#475569;">
+          <figcaption class="${captionClass}" style="background-color:#FFFFFF;color:#475569;">
             ${photo.caption}
           </figcaption>
         </figure>
       `;
+    }
+
+    // Khung Spotlight tương tác (Ảnh lớn 16:9 + dải 5 thumbnail bấm chọn — Dấu ấn 09)
+    const spotlightState = {};
+
+    function buildSpotlightGallery(m) {
+      const photos = m.photos || [];
+      if (!photos.length) return "";
+      spotlightState[m.num] = 0;
+      const first = photos[0];
+      const safeFirstCaption = escapeHtmlAttr(first.caption || "");
+      const firstEncFile = encodeURIComponent(first.file || "");
+      const firstEncAltFile = encodeURIComponent(first.altFile || "");
+
+      return `
+        <div class="reveal bg-white rounded-3xl border border-emerald-200/90 shadow-md p-3.5 sm:p-5 mb-7" style="background-color:#FFFFFF;">
+          <figure class="group flex flex-col">
+            <button
+              id="spotlight-stage-btn-${m.num}"
+              type="button"
+              onclick="openSpotlightLightbox('${m.num}')"
+              class="relative block w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100 cursor-zoom-in text-left select-none"
+              style="background-color:#F1F5F9;color:#1E293B;"
+              aria-label="Phóng to ảnh: ${safeFirstCaption}"
+            >
+              <img
+                id="spotlight-main-img-${m.num}"
+                src="${getImgSrc(first, false)}"
+                alt="${safeFirstCaption}"
+                width="1600"
+                height="900"
+                draggable="false"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                data-stage="0"
+                onload="notifyIframeResize()"
+                onerror="handleImgFallback(this, '${firstEncFile}', '${first.id || ''}', false, '${firstEncAltFile}')"
+                class="w-full h-full object-cover pointer-events-none transition-all duration-300 group-hover:scale-[1.03]"
+              />
+              <span
+                id="spotlight-counter-${m.num}"
+                class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/65 text-white num-font text-xs font-bold backdrop-blur-sm pointer-events-none"
+                style="background-color:rgba(15,23,42,0.65);color:#FFFFFF;"
+              >1 / ${photos.length}</span>
+              <span
+                class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/65 text-white text-xs font-semibold backdrop-blur-sm pointer-events-none"
+                style="background-color:rgba(15,23,42,0.65);color:#FFFFFF;"
+                aria-hidden="true"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span class="hidden sm:inline">Phóng to</span>
+              </span>
+            </button>
+            <figcaption
+              id="spotlight-caption-${m.num}"
+              class="px-2 sm:px-6 pt-3.5 pb-1 text-center text-xs sm:text-sm leading-relaxed text-slate-600 font-medium bg-white"
+              style="background-color:#FFFFFF;color:#475569;"
+            >
+              ${first.caption}
+            </figcaption>
+          </figure>
+
+          <div class="grid grid-cols-5 gap-2 sm:gap-3 mt-3.5" role="tablist" aria-label="Chọn ảnh nổi bật">
+            ${photos.map((p, idx) => {
+              const isActive = idx === 0;
+              const safeThumbCap = escapeHtmlAttr(p.caption || "");
+              const tEncFile = encodeURIComponent(p.file || "");
+              const tEncAltFile = encodeURIComponent(p.altFile || "");
+              return `
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="${isActive ? 'true' : 'false'}"
+                  aria-label="Xem ảnh ${idx + 1}: ${safeThumbCap}"
+                  data-spotlight-thumb="${m.num}"
+                  data-idx="${idx}"
+                  onclick="selectSpotlightPhoto('${m.num}', ${idx})"
+                  class="relative block w-full aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer select-none ${isActive ? 'border-[#16A34A] ring-2 ring-[#16A34A]/35 opacity-100' : 'border-slate-200 opacity-70 hover:opacity-100'}"
+                  style="background-color:#F1F5F9;color:#1E293B;border-color:${isActive ? '#16A34A' : '#E2E8F0'};"
+                >
+                  <img
+                    src="${getImgSrc(p, false)}"
+                    alt="${safeThumbCap}"
+                    width="400"
+                    height="250"
+                    draggable="false"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    data-stage="0"
+                    onerror="handleImgFallback(this, '${tEncFile}', '${p.id || ''}', false, '${tEncAltFile}')"
+                    class="w-full h-full object-cover pointer-events-none"
+                  />
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSpotlightPhoto(milestoneNum, idx) {
+      const m = MILESTONES.find(x => x.num === milestoneNum);
+      if (!m || !m.photos || !m.photos[idx]) return;
+      const photo = m.photos[idx];
+      spotlightState[milestoneNum] = idx;
+
+      const mainImg = document.getElementById(`spotlight-main-img-${milestoneNum}`);
+      const stageBtn = document.getElementById(`spotlight-stage-btn-${milestoneNum}`);
+      const captionEl = document.getElementById(`spotlight-caption-${milestoneNum}`);
+      const counterEl = document.getElementById(`spotlight-counter-${milestoneNum}`);
+
+      if (mainImg) {
+        const revealMain = () => {
+          mainImg.style.opacity = "1";
+          notifyIframeResize();
+        };
+        mainImg.style.opacity = "0.25";
+        mainImg.dataset.stage = "0";
+        mainImg.onload = revealMain;
+        mainImg.onerror = () => {
+          handleImgFallback(
+            mainImg,
+            encodeURIComponent(photo.file || ""),
+            photo.id || "",
+            false,
+            encodeURIComponent(photo.altFile || "")
+          );
+          setTimeout(revealMain, 180);
+        };
+        mainImg.src = getImgSrc(photo, false);
+        mainImg.alt = photo.caption || "";
+        if (mainImg.complete) {
+          requestAnimationFrame(revealMain);
+        } else {
+          setTimeout(revealMain, 260);
+        }
+      }
+      if (stageBtn) {
+        stageBtn.setAttribute("aria-label", `Phóng to ảnh: ${photo.caption || ""}`);
+      }
+      if (captionEl) {
+        captionEl.textContent = photo.caption || "";
+      }
+      if (counterEl) {
+        counterEl.textContent = `${idx + 1} / ${m.photos.length}`;
+      }
+
+      document.querySelectorAll(`[data-spotlight-thumb="${milestoneNum}"]`).forEach(btn => {
+        const isSelected = parseInt(btn.dataset.idx || "0", 10) === idx;
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+        btn.style.borderColor = isSelected ? "#16A34A" : "#E2E8F0";
+        btn.classList.toggle("ring-2", isSelected);
+        btn.classList.toggle("ring-[#16A34A]/35", isSelected);
+        btn.classList.toggle("opacity-100", isSelected);
+        btn.classList.toggle("opacity-70", !isSelected);
+      });
+
+      notifyIframeResize();
+    }
+
+    function openSpotlightLightbox(milestoneNum) {
+      const activeIdx = spotlightState[milestoneNum] || 0;
+      openLightbox(milestoneNum, activeIdx);
     }
 
     // =========================================================
@@ -2361,63 +2538,39 @@
         </div>
       ` : "";
 
-      // DẤU ẤN 06: BỐ CỤC TRÊN-DƯỚI (Văn bản 2 cột + 7 công trình phía trên | 2 KPI ngang + 3 Ảnh phía dưới)
+      // DẤU ẤN 06: Văn bản 2 cột + 7 thẻ công trình hạ tầng chiến lược toàn chiều rộng (không ảnh)
       if (isTopBottom06) {
-        const allPhotos = m.photos || [];
         return `
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7">
+          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
             ${formatVerbatimParagraphs(m.paragraphs, true)}
             ${infraBlock}
           </div>
-
-          ${m.kpis && m.kpis.length ? `
-            <div class="reveal grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
-              ${m.kpis.map(k => `
-                <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm text-center flex flex-col justify-center" style="background: linear-gradient(180deg, #FFFFFF 0%, ${m.tintBg} 100%); border-color:${m.accent}35;">
-                  <div class="num-font font-bold text-2xl sm:text-3xl leading-tight" style="color:${m.accent};">
-                    ${animatedNumHtml(k.target, k.decimals, k.prefix, k.suffix)}
-                  </div>
-                  <div class="text-xs sm:text-[13.5px] text-slate-700 mt-1.5 leading-relaxed font-medium">${keepViPhrases(k.label)}</div>
-                </div>
-              `).join("")}
-            </div>
-          ` : ""}
-
-          ${allPhotos.length ? `
-            <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-5">
-              ${allPhotos.map((p, pIdx) => buildPhotoCard(p, m.num, pIdx, "aspect-[16/10]")).join("")}
-            </div>
-          ` : ""}
         `;
       }
 
-      // DẤU ẤN 01: Bỏ cột ảnh bên trái -> Văn bản nguyên văn toàn chiều rộng (2 cột báo chí) + 2 ảnh bên dưới
+      // DẤU ẤN 01: Văn bản 2 cột báo chí trong thẻ trắng bo góc sang trọng có viền trái nhấn đỏ #D91E2A (không ảnh)
       if (m.num === "01") {
-        const bottomPhotos01 = m.photos || [];
         return `
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9">
+          <div class="reveal bg-white rounded-3xl border border-slate-200/80 border-l-[5px] shadow-md p-6 sm:p-8 md:p-10" style="background-color:#FFFFFF; border-left-color:#D91E2A;">
             ${formatVerbatimParagraphs(m.paragraphs, true)}
           </div>
-
-          ${bottomPhotos01.length ? `
-            <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-7">
-              ${bottomPhotos01.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx, "aspect-[16/10]")).join("")}
-            </div>
-          ` : ""}
         `;
       }
 
-      // DẤU ẤN 02, 07, 10 (Đảo chiều: Trái Chữ | Phải Ảnh + KPI/Widget)
+      // DẤU ẤN 02, 07, 10 (Đảo chiều: Trái Chữ 7 cột | Phải Ảnh + KPI (02) hoặc Infographic SVG (07, 10) 5 cột)
       const isReversed = (m.num === "02" || m.num === "07" || m.num === "10");
+      const showLeadPhoto = Boolean(leadPhoto && m.num !== "07" && m.num !== "10");
+      const isFullBleedSub02 = (m.num === "02" && subPhotos.length > 0);
+      const subColsClass = (m.num === "02" && subPhotos.length >= 3) ? "md:grid-cols-3" : "md:grid-cols-2";
 
-      return `
+      const mainBodyHtml = `
         <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
-          <!-- Cột Ảnh Chính & Khối Số Liệu Chạy Động -->
-          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20 space-y-5">
-            ${leadPhoto ? buildPhotoCard(leadPhoto, m.num, 0, "aspect-[16/10]") : ""}
+          <!-- Cột Ảnh Chính (nếu có) & Khối Số Liệu / Infographic SVG -->
+          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20 ${showLeadPhoto ? 'space-y-5' : ''}">
+            ${showLeadPhoto ? buildPhotoCard(leadPhoto, m.num, 0, "aspect-[16/10]") : ""}
 
             ${(m.num === "07" || m.num === "10") ? buildDataWidget(m) : (m.kpis && m.kpis.length ? `
-              <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-6">
+              <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-6" style="background-color:#FFFFFF;">
                 ${m.hideKpiTitle ? "" : `
                   <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4" style="color:${m.accentDark};">
                     ${m.kpiTitle || "Những con số nổi bật"}
@@ -2439,85 +2592,238 @@
           </div>
 
           <!-- Cột Văn Bản Nguyên Văn -->
-          <div class="lg:col-span-7 ${isReversed ? 'lg:order-1' : 'lg:order-2'} bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9">
+          <div class="lg:col-span-7 ${isReversed ? 'lg:order-1' : 'lg:order-2'} bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
             ${formatVerbatimParagraphs(m.paragraphs)}
             ${infraBlock}
           </div>
         </div>
 
-        ${subPhotos.length ? `
-          <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-7">
+        ${(!isFullBleedSub02 && m.num !== "07" && m.num !== "10" && subPhotos.length) ? `
+          <div class="reveal grid grid-cols-1 ${subColsClass} gap-5 mt-7">
             ${subPhotos.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx + 1, "aspect-[16/10]")).join("")}
           </div>
         ` : ""}
       `;
+
+      // DẤU ẤN 02: Dải 3 ảnh đô thị phía dưới tràn chiều ngang màn hình (Full-bleed)
+      if (isFullBleedSub02) {
+        const fullBleedHtml = `
+          <div class="reveal w-full px-0 sm:px-3 lg:px-4 mt-7">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+              ${subPhotos.map((p, sIdx) => buildPhotoCard(
+                p,
+                m.num,
+                sIdx + 1,
+                "aspect-[16/10]",
+                "h-full rounded-none sm:rounded-2xl",
+                "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+              )).join("")}
+            </div>
+          </div>
+        `;
+        return { bodyHtml: mainBodyHtml, fullBleedHtml };
+      }
+
+      return { bodyHtml: mainBodyHtml };
     }
 
-    // KIỂU 2 — DỮ LIỆU TRỰC QUAN (Data Showcase):
-    // - 03, 08: Trên-Dưới (Trên: Info 12 cột | Dưới: Chữ 2 cột) + 3 Ảnh
-    // - 05: Trái-Phải 50/50 (Trái: Info 6 cột | Phải: Chữ 6 cột) + 3 Ảnh
-    // - 12: Trên-Dưới (Trên: Chữ 2 cột | Giữa: Info 2 khối song song 6-6 | Dưới: 3 Ảnh)
+    // KIỂU 2 — DỮ LIỆU TRỰC QUAN (Data Showcase) VỚI 4 KIỂU GALLERY RIÊNG BIỆT:
+    // - 03: Info 12 cột + Chữ 2 cột + Lưới Bento 2x2 cân đối (4 ảnh)
+    // - 05: Info trái / Chữ phải 50/50 + Ảnh Panorama 21:9 Full-bleed + 2 ảnh phụ song song trong max-w-7xl
+    // - 08: Info 12 cột + Chữ 2 cột + Lưới so le kiểu tạp chí (7/5 & 5/7, cao đồng đều 320px)
+    // - 12: Chữ 2 cột + Info 2 khối 6-6 + Khối 4 ảnh Du lịch Full-bleed (1 ảnh Hero 21:9 trên + dải 3 ảnh 16:10 dưới)
     function renderDataShowcase(m, idx) {
-      const LG_GRID_COLS = {
-        1: "md:grid-cols-1",
-        2: "md:grid-cols-2",
-        3: "md:grid-cols-3"
-      };
-      const photoColsClass = LG_GRID_COLS[Math.min(3, (m.photos || []).length)] || "md:grid-cols-3";
+      const photos = m.photos || [];
 
-      const photosHtml = m.photos && m.photos.length ? `
-        <div class="reveal grid grid-cols-1 ${photoColsClass} gap-5 mt-7">
-          ${m.photos.map((p, pIdx) => buildPhotoCard(p, m.num, pIdx, "aspect-[16/10]")).join("")}
+      // DẤU ẤN 03: Info trên -> Chữ 2 cột -> Lưới Bento 2x2 (4 ảnh)
+      if (m.num === "03") {
+        const bento2x2 = photos.length ? `
+          <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-7">
+            ${photos.map((p, pIdx) => buildPhotoCard(p, m.num, pIdx, "aspect-[16/10]")).join("")}
+          </div>
+        ` : "";
+        return {
+          bodyHtml: `
+            <div class="reveal mb-7">
+              ${buildDataWidget(m)}
+            </div>
+            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, true)}
+            </div>
+            ${bento2x2}
+          `
+        };
+      }
+
+      // DẤU ẤN 08: Info trên -> Chữ 2 cột -> Lưới so le kiểu tạp chí (7/5 & 5/7)
+      if (m.num === "08") {
+        const spans08 = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
+        const asymmetricGallery = photos.length ? `
+          <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-5 mt-7 items-stretch">
+            ${photos.map((p, pIdx) => `
+              <div class="${spans08[pIdx] || 'lg:col-span-6'} flex flex-col">
+                ${buildPhotoCard(
+                  p,
+                  m.num,
+                  pIdx,
+                  "aspect-[16/10] lg:aspect-auto lg:h-[320px]",
+                  "h-full",
+                  "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                )}
+              </div>
+            `).join("")}
+          </div>
+        ` : "";
+        return {
+          bodyHtml: `
+            <div class="reveal mb-7">
+              ${buildDataWidget(m)}
+            </div>
+            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, true)}
+            </div>
+            ${asymmetricGallery}
+          `
+        };
+      }
+
+      // DẤU ẤN 12: Chữ 2 cột -> Info 2 khối 6-6 -> Khối 4 ảnh Du lịch Full-bleed tràn chiều ngang màn hình
+      if (m.num === "12") {
+        const heroTravelPhoto = photos[0] || null;
+        const stripTravelPhotos = photos.slice(1);
+        const fullBleedHtml = photos.length ? `
+          <div class="reveal w-full px-0 sm:px-3 lg:px-4 mt-8 space-y-3 sm:space-y-4">
+            ${heroTravelPhoto ? buildPhotoCard(
+              heroTravelPhoto,
+              m.num,
+              0,
+              "aspect-[16/9] lg:aspect-[21/9]",
+              "rounded-none sm:rounded-2xl",
+              "px-4 py-3 sm:py-3.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 bg-white shrink-0"
+            ) : ""}
+            ${stripTravelPhotos.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+                ${stripTravelPhotos.map((p, sIdx) => buildPhotoCard(
+                  p,
+                  m.num,
+                  sIdx + 1,
+                  "aspect-[16/10]",
+                  "h-full rounded-none sm:rounded-2xl",
+                  "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                )).join("")}
+              </div>
+            ` : ""}
+          </div>
+        ` : "";
+        return {
+          bodyHtml: `
+            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, true)}
+            </div>
+            <div class="reveal">
+              ${buildDataWidget(m)}
+            </div>
+          `,
+          fullBleedHtml
+        };
+      }
+
+      // DẤU ẤN 05: 2 cột 50/50 (Trái Info | Phải Chữ) + Ảnh 1 Panorama 21:9 Full-bleed + 2 ảnh phụ trong max-w-7xl
+      const panoramaLead = photos[0] || null;
+      const panoramaSubs = photos.slice(1);
+      const fullBleedHtml = panoramaLead ? `
+        <div class="reveal w-full px-0 sm:px-3 lg:px-4 mt-7">
+          ${buildPhotoCard(
+            panoramaLead,
+            m.num,
+            0,
+            "aspect-[16/9] lg:aspect-[21/9]",
+            "rounded-none sm:rounded-2xl",
+            "px-4 py-3 sm:py-3.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 bg-white shrink-0"
+          )}
+        </div>
+      ` : "";
+      const afterBleedHtml = panoramaSubs.length ? `
+        <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+          ${panoramaSubs.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx + 1, "aspect-[16/10]")).join("")}
         </div>
       ` : "";
 
-      // DẤU ẤN 03 & 08: Trên Info 12 cột -> Giữa Chữ 2 cột -> Dưới 3 Ảnh
-      if (m.num === "03" || m.num === "08") {
-        return `
-          <div class="reveal mb-7">
-            ${buildDataWidget(m)}
+      return {
+        bodyHtml: `
+          <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+            <div class="lg:col-span-6 lg:order-1 lg:sticky lg:top-20">
+              ${buildDataWidget(m)}
+            </div>
+            <div class="lg:col-span-6 lg:order-2 bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs)}
+            </div>
           </div>
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9">
-            ${formatVerbatimParagraphs(m.paragraphs, true)}
-          </div>
-          ${photosHtml}
-        `;
-      }
+        `,
+        fullBleedHtml,
+        afterBleedHtml
+      };
+    }
 
-      // DẤU ẤN 12: Trên Chữ 2 cột -> Giữa Info 2 khối song song 12 cột -> Dưới 3 Ảnh
-      if (m.num === "12") {
+    // KIỂU 3 — PHÓNG SỰ ẢNH & BENTO / SPOTLIGHT (3 KIỂU RIÊNG BIỆT):
+    // - 04: Phóng sự ảnh (3 ảnh 7/5 trên + Giữa Chữ trái / Info phải + 2 ảnh đáy)
+    // - 09: Spotlight tương tác (Ảnh lớn 16:9 + 5 thumbnail bấm chọn trên + Info trái / Chữ phải)
+    // - 11: Sports Bento Grid (1 lớn trái + lưới 2x2 phải trên + Chữ 2 cột + Info 12 cột)
+    function renderPhotoEssay(m) {
+      const photos = m.photos || [];
+
+      // DẤU ẤN 11: Sports Bento Grid (1 lớn trái 6 cột + lưới 2x2 phải 6 cột) -> Chữ 2 cột -> Info 12 cột
+      if (m.num === "11") {
+        const heroSportPhoto = photos[0] || null;
+        const gridSportPhotos = photos.slice(1, 5);
+        const sportsBentoHtml = photos.length ? `
+          <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-7 items-stretch">
+            <div class="lg:col-span-6 flex flex-col">
+              ${heroSportPhoto ? buildPhotoCard(heroSportPhoto, m.num, 0, "aspect-[16/11] lg:aspect-auto lg:flex-1", "h-full") : ""}
+            </div>
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+              ${gridSportPhotos.map((p, gIdx) => buildPhotoCard(
+                p,
+                m.num,
+                gIdx + 1,
+                "aspect-[4/3]",
+                "h-full",
+                "px-3 py-2.5 text-center text-xs leading-snug text-slate-600 bg-white flex-1 flex items-center justify-center"
+              )).join("")}
+            </div>
+          </div>
+        ` : "";
+
         return `
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7">
+          ${sportsBentoHtml}
+          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
             ${formatVerbatimParagraphs(m.paragraphs, true)}
           </div>
           <div class="reveal">
             ${buildDataWidget(m)}
           </div>
-          ${photosHtml}
         `;
       }
 
-      // DẤU ẤN 05: 2 cột cân bằng 50/50 (Trái Info | Phải Chữ)
-      return `
-        <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
-          <div class="lg:col-span-6 lg:order-1 lg:sticky lg:top-20">
-            ${buildDataWidget(m)}
-          </div>
-          <div class="lg:col-span-6 lg:order-2 bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9">
-            ${formatVerbatimParagraphs(m.paragraphs)}
-          </div>
-        </div>
-        ${photosHtml}
-      `;
-    }
+      // DẤU ẤN 09: Interactive Spotlight Gallery (Ảnh lớn 16:9 + 5 thumbnail bấm chọn) -> Info trái / Chữ phải
+      if (m.num === "09") {
+        return `
+          ${buildSpotlightGallery(m)}
 
-    // KIỂU 3 — PHÓNG SỰ CẢM XÚC (Photo Essay):
-    // - 04: Trên 3 ảnh -> Giữa Đảo chiều (Trái Chữ | Phải Info) -> Dưới 2 ảnh
-    // - 09: Trên 3 ảnh -> Giữa Thuận chiều (Trái Info | Phải Chữ) -> Dưới 2 ảnh
-    // - 11: Trên 3 ảnh -> Giữa Chữ 2 cột -> Dưới chữ Info 12 cột -> Đáy 2 ảnh
-    function renderPhotoEssay(m) {
-      const topPhotos = (m.photos || []).slice(0, 3);
-      const bottomPhotos = (m.photos || []).slice(3);
+          <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+            <div class="lg:col-span-5 lg:order-1 lg:sticky lg:top-20">
+              ${buildDataWidget(m)}
+            </div>
+            <div class="lg:col-span-7 lg:order-2 bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs)}
+            </div>
+          </div>
+        `;
+      }
+
+      // DẤU ẤN 04: Phóng sự ảnh (3 ảnh 7/5 trên + Chữ trái / Info phải + 2 ảnh đáy)
+      const topPhotos = photos.slice(0, 3);
+      const bottomPhotos = photos.slice(3);
 
       const topPhotosHtml = topPhotos.length ? `
         <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-5 mb-7 items-stretch">
@@ -2537,51 +2843,18 @@
         </div>
       ` : "";
 
-      // DẤU ẤN 11: Trên 3 ảnh -> Giữa Chữ 2 cột -> Dưới chữ Info 12 cột -> Đáy 2 ảnh
-      if (m.num === "11") {
-        return `
-          ${topPhotosHtml}
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7">
-            ${formatVerbatimParagraphs(m.paragraphs, true)}
-          </div>
-          <div class="reveal">
-            ${buildDataWidget(m)}
-          </div>
-          ${bottomPhotosHtml}
-        `;
-      }
-
-      // DẤU ẤN 04 (Đảo chiều: Trái Chữ | Phải Info) & 09 (Thuận chiều: Trái Info | Phải Chữ)
       const isReversed = (m.num === "04");
 
       return `
         ${topPhotosHtml}
 
         <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
-          ${(m.num === "04" || m.num === "09") ? `
-            <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20">
-              ${buildDataWidget(m)}
-            </div>
-          ` : (m.kpis && m.kpis.length ? `
-            <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20 bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-6">
-              <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4" style="color:${m.accentDark};">
-                Những dấu mốc và con số biết nói
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${m.kpis.map((k, kIdx) => `
-                  <div class="${m.kpis.length % 2 === 1 && kIdx === m.kpis.length - 1 ? 'sm:col-span-2' : ''} rounded-2xl p-3.5 text-center border flex flex-col justify-center" style="background:${m.tintBg}; border-color:${m.accent}30;">
-                    <div class="num-font font-bold text-xl sm:text-2xl leading-tight" style="color:${m.titleColor || m.accent};">
-                      ${animatedNumHtml(k.target, k.decimals, k.prefix, k.suffix)}
-                    </div>
-                    <div class="text-xs sm:text-[13px] text-slate-700 mt-1.5 leading-relaxed">${k.label}</div>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          ` : "")}
+          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20">
+            ${buildDataWidget(m)}
+          </div>
 
           <!-- Bài Viết Nguyên Văn 100% -->
-          <div class="${(m.num === "04" || m.num === "09" || (m.kpis && m.kpis.length)) ? `lg:col-span-7 ${isReversed ? 'lg:order-1' : 'lg:order-2'}` : 'lg:col-span-12'} bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9">
+          <div class="lg:col-span-7 ${isReversed ? 'lg:order-1' : 'lg:order-2'} bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
             ${formatVerbatimParagraphs(m.paragraphs)}
           </div>
         </div>
@@ -2616,7 +2889,7 @@
           {
             slot: "hero-card-bl",
             objPos: "object-center",
-            photo: { id: "1xbrFmiDs2mVjNCH_Jm9DjCmajw2Q6j7h", file: "Người dân 1-1.jpg", caption: "Người dân thành kính cầm hoa trắng tiễn đưa các Anh hùng liệt sĩ. Ảnh: HOÀNG TRIỀU" }
+            photo: { id: "", file: "Người dân 1-1.jpg", altFile: "Người dân 3.jpg", caption: "Người dân thành kính cầm hoa trắng tiễn đưa các Anh hùng liệt sĩ. Ảnh: HOÀNG TRIỀU" }
           },
           {
             slot: "hero-card-bm",
@@ -2644,7 +2917,7 @@
                 fetchpriority="high"
                 referrerpolicy="no-referrer"
                 data-stage="0"
-                onerror="handleImgFallback(this, '${encodeURIComponent(photo.file || '')}', '${photo.id || ''}', false)"
+                onerror="handleImgFallback(this, '${encodeURIComponent(photo.file || '')}', '${photo.id || ''}', false, '${encodeURIComponent(photo.altFile || '')}')"
                 class="${objPos}"
               />
             </div>
@@ -2666,35 +2939,18 @@
         `).join("");
       }
 
-      // 3. Quick Index Drawer List (sạch nhãn kỹ thuật)
-      const drawerList = document.getElementById("drawer-list");
-      if (drawerList) {
-        drawerList.innerHTML = MILESTONES.map(m => `
-          <a
-            href="#${m.id}"
-            data-drawer-item="${m.num}"
-            onclick="closeIndexDrawer()"
-            class="drawer-item flex items-center gap-3.5 p-3 rounded-2xl border border-slate-100 hover:bg-slate-50 transition group"
-          >
-            <span class="shrink-0 w-11 h-11 rounded-xl num-font font-bold text-base text-white flex items-center justify-center shadow-sm" style="background:${m.accent};">
-              ${m.num}
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="font-bold text-sm text-slate-900 group-hover:text-slate-700 leading-snug line-clamp-2">${m.short}</div>
-            </div>
-            <svg class="w-4 h-4 text-slate-300 group-hover:text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-          </a>
-        `).join("");
-      }
-
-      // 4. 12 Milestone Sections with Unified Left-Infographic Layout
+      // 2. 12 Milestone Sections
       const rootEl = document.getElementById("milestones-root");
       if (rootEl) {
         rootEl.innerHTML = MILESTONES.map((m, idx) => {
-          let bodyHtml = "";
-          if (m.layout === "editorial") bodyHtml = renderEditorialSplit(m, idx);
-          else if (m.layout === "data") bodyHtml = renderDataShowcase(m, idx);
-          else bodyHtml = renderPhotoEssay(m);
+          let rendered;
+          if (m.layout === "editorial") rendered = renderEditorialSplit(m, idx);
+          else if (m.layout === "data") rendered = renderDataShowcase(m, idx);
+          else rendered = renderPhotoEssay(m);
+
+          const bodyHtml = typeof rendered === "string" ? rendered : (rendered.bodyHtml || "");
+          const fullBleedHtml = typeof rendered === "string" ? "" : (rendered.fullBleedHtml || "");
+          const afterBleedHtml = typeof rendered === "string" ? "" : (rendered.afterBleedHtml || "");
 
           return `
             <section
@@ -2708,31 +2964,16 @@
                 ${buildSectionHeader(m)}
                 ${bodyHtml}
               </div>
+              ${fullBleedHtml}
+              ${afterBleedHtml ? `
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  ${afterBleedHtml}
+                </div>
+              ` : ""}
             </section>
           `;
         }).join("");
       }
-    }
-
-    // =========================================================
-    // QUICK INDEX DRAWER
-    // =========================================================
-    function openIndexDrawer() {
-      const backdrop = document.getElementById("index-backdrop");
-      const drawer = document.getElementById("index-drawer");
-      if (!backdrop || !drawer) return;
-      backdrop.classList.add("open");
-      drawer.classList.add("open");
-      if (!IS_IN_IFRAME) document.body.style.overflow = "hidden";
-    }
-
-    function closeIndexDrawer() {
-      const backdrop = document.getElementById("index-backdrop");
-      const drawer = document.getElementById("index-drawer");
-      if (!backdrop || !drawer) return;
-      backdrop.classList.remove("open");
-      drawer.classList.remove("open");
-      document.body.style.overflow = "";
     }
 
     // =========================================================
@@ -2777,7 +3018,13 @@
       if (!p || !img) return;
       img.style.display = "block";
       img.dataset.stage = "0";
-      img.onerror = () => handleImgFallback(img, encodeURIComponent(p.file || ""), p.id || "", true);
+      img.onerror = () => handleImgFallback(
+        img,
+        encodeURIComponent(p.file || ""),
+        p.id || "",
+        true,
+        encodeURIComponent(p.altFile || "")
+      );
       img.src = getImgSrc(p, true);
       img.alt = p.caption;
       const captionEl = document.getElementById("lightbox-caption");
@@ -2800,15 +3047,11 @@
 
     document.addEventListener("keydown", (e) => {
       const lbModal = document.getElementById("lightbox-modal");
-      const drawer = document.getElementById("index-drawer");
       const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
-      const drOpen = drawer ? drawer.classList.contains("open") : false;
       if (lbOpen) {
         if (e.key === "Escape") closeLightbox();
         else if (e.key === "ArrowLeft") stepLightbox(-1);
         else if (e.key === "ArrowRight") stepLightbox(1);
-      } else if (drOpen && e.key === "Escape") {
-        closeIndexDrawer();
       }
     });
 
@@ -2937,16 +3180,6 @@
                   pill.style.transform = "scale(1)";
                 }
               });
-
-              document.querySelectorAll(".drawer-item").forEach(item => {
-                if (item.dataset.drawerItem === num) {
-                  item.style.backgroundColor = "#F8FAFC";
-                  item.style.borderColor = color;
-                } else {
-                  item.style.backgroundColor = "";
-                  item.style.borderColor = "";
-                }
-              });
             }
           });
         }, { rootMargin: "-35% 0px -55% 0px" });
@@ -3010,6 +3243,14 @@
         }).catch(() => {});
       }
 
+      if (IS_IN_IFRAME) {
+        setTimeout(() => {
+          document.querySelectorAll(".reveal:not(.is-visible)").forEach(el => el.classList.add("is-visible"));
+          document.querySelectorAll(".count-up").forEach(el => triggerCountUp(el));
+          notifyIframeResize();
+        }, 900);
+      }
+
       if (IS_IN_IFRAME && typeof ResizeObserver !== "undefined") {
         let resizeTimer = null;
         const bodyResizeObs = new ResizeObserver(() => {
@@ -3031,5 +3272,21 @@
 
   <!-- iframe-resizer contentWindow for seamless CMS embedding -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/iframe-resizer/4.3.9/iframeResizer.contentWindow.min.js" defer></script>
+
+  <!-- CMS iframe auto-height postMessage (ResizeObserver) -->
+  <script>
+    function sendHeight() {
+      const height = document.documentElement.scrollHeight;
+      try {
+        window.parent.postMessage({ type: 'resize-bau-cu', height: height }, '*');
+      } catch (e) {}
+    }
+    window.addEventListener('load', sendHeight, { passive: true });
+    window.addEventListener('resize', sendHeight, { passive: true });
+    if (typeof ResizeObserver !== 'undefined' && document.body) {
+      new ResizeObserver(sendHeight).observe(document.body);
+    }
+    sendHeight();
+  </script>
 
 </body></html>
