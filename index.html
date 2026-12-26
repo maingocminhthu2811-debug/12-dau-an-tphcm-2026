@@ -524,6 +524,54 @@
       transform: none;
     }
 
+    /* Staggered Editorial Entrance cho cụm Title 12 Dấu ấn */
+    .milestone-header.reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .milestone-header .milestone-watermark-num {
+      transform: translateX(-50%) scale(0.86);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .milestone-header.is-visible .milestone-watermark-num {
+      transform: translateX(-50%) scale(1);
+      opacity: 0.11;
+    }
+    .milestone-header .milestone-title-main {
+      transform: translateY(24px);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+      will-change: transform, opacity;
+    }
+    .milestone-header.is-visible .milestone-title-main {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .milestone-header .milestone-title-sub {
+      transform: translateY(18px);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+      will-change: transform, opacity;
+    }
+    .milestone-header.is-visible .milestone-title-sub {
+      transform: translateY(0);
+      opacity: 0.92;
+    }
+    .milestone-header .milestone-divider {
+      transform-origin: center;
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+      will-change: transform, opacity;
+    }
+    .milestone-header.is-visible .milestone-divider {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
     /* Smooth Horizontal Bar Growth for Milestone 03 */
     .bar-fill-x {
       transform-origin: left center;
@@ -532,6 +580,41 @@
     }
     .reveal.is-visible .bar-fill-x {
       transform: scaleX(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal,
+      .milestone-header .milestone-watermark-num,
+      .milestone-header .milestone-title-main,
+      .milestone-header .milestone-title-sub,
+      .milestone-header .milestone-divider,
+      .bar-fill-x {
+        transition: none !important;
+        animation: none !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .milestone-header .milestone-watermark-num {
+        opacity: 0.11 !important;
+        transform: translateX(-50%) scale(1) !important;
+      }
+      .milestone-header .milestone-title-main {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .milestone-header .milestone-title-sub {
+        opacity: 0.92 !important;
+        transform: none !important;
+      }
+      .milestone-header .milestone-divider {
+        opacity: 1 !important;
+        transform: scaleX(1) !important;
+      }
+      .bar-fill-x {
+        transform: scaleX(1) !important;
+      }
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -1195,14 +1278,14 @@
     function buildSectionHeader(m) {
       const mainColor = m.titleColor || m.accent;
       return `
-        <div class="reveal relative text-center max-w-5xl mx-auto pt-6 sm:pt-8 mb-7 sm:mb-9">
+        <div class="reveal milestone-header relative text-center max-w-5xl mx-auto pt-6 sm:pt-8 mb-7 sm:mb-9">
           <div class="milestone-watermark-num" style="color:${m.accent};" aria-hidden="true">${m.num}</div>
           <div class="relative z-10 px-2">
             <h2 class="milestone-title-main" style="color:${mainColor};">
               <span class="sr-only">${m.num}. </span>${keepViPhrases(m.titleMain)}
             </h2>
             ${m.titleSub ? `<p class="milestone-title-sub" style="color:${mainColor};">${keepViPhrases(m.titleSub)}</p>` : ""}
-            <div class="flex items-center justify-center gap-2.5 mt-4">
+            <div class="milestone-divider flex items-center justify-center gap-2.5 mt-4">
               <span class="w-10 h-[2px] rounded-full opacity-40" style="background:${m.accent};"></span>
               <span class="w-2.5 h-2.5 rotate-45 rounded-[2px]" style="background:${m.accent};"></span>
               <span class="w-10 h-[2px] rounded-full opacity-40" style="background:${m.accent};"></span>
@@ -2979,10 +3062,45 @@
     }
 
     // =========================================================
-    // IFRAME-AWARE FULLSCREEN LIGHTBOX
+    // IFRAME-AWARE FULLSCREEN LIGHTBOX & PARENT PAGE INFO HUB
     // =========================================================
     let lbPhotos = [];
     let lbIndex = 0;
+    let latestParentPageInfo = null;
+    const parentPageInfoListeners = [];
+    let parentPageInfoHooked = false;
+
+    function registerParentPageInfoListener(fn) {
+      if (typeof fn === "function" && !parentPageInfoListeners.includes(fn)) {
+        parentPageInfoListeners.push(fn);
+      }
+      ensureParentPageInfoBridge();
+      if (latestParentPageInfo) {
+        try { fn(latestParentPageInfo); } catch (e) {}
+      }
+    }
+
+    function ensureParentPageInfoBridge() {
+      if (parentPageInfoHooked) return;
+      if (window.parentIFrame && typeof window.parentIFrame.getPageInfo === "function") {
+        parentPageInfoHooked = true;
+        window.parentIFrame.getPageInfo((info) => {
+          if (!info) return;
+          latestParentPageInfo = info;
+          for (let i = 0; i < parentPageInfoListeners.length; i++) {
+            try { parentPageInfoListeners[i](info); } catch (e) {}
+          }
+        });
+      }
+    }
+
+    function applyModalOffsetFromParent(modalEl, panelEl, info) {
+      if (!modalEl || !panelEl || !info) return;
+      const visibleTop = Math.max(0, (Number(info.scrollTop) || 0) - (Number(info.offsetTop) || 0));
+      const visibleH = Number(info.clientHeight) || window.innerHeight || 800;
+      modalEl.style.justifyContent = "flex-start";
+      panelEl.style.marginTop = `${Math.max(16, visibleTop + Math.max(0, (visibleH - 560) / 2))}px`;
+    }
 
     function positionModalForIframe(modalEl, panelEl) {
       if (!IS_IN_IFRAME) {
@@ -2990,13 +3108,16 @@
         panelEl.style.marginTop = "0px";
         return;
       }
-      if (window.parentIFrame && typeof window.parentIFrame.getPageInfo === "function") {
-        window.parentIFrame.getPageInfo((info) => {
-          const visibleTop = Math.max(0, info.scrollTop - info.offsetTop);
-          const visibleH = info.clientHeight || window.innerHeight;
-          modalEl.style.justifyContent = "flex-start";
-          panelEl.style.marginTop = `${Math.max(16, visibleTop + Math.max(0, (visibleH - 560) / 2))}px`;
-        });
+      ensureParentPageInfoBridge();
+      if (latestParentPageInfo) {
+        applyModalOffsetFromParent(modalEl, panelEl, latestParentPageInfo);
+      } else if (window.parentIFrame && typeof window.parentIFrame.getPageInfo === "function") {
+        const oneShot = (info) => {
+          applyModalOffsetFromParent(modalEl, panelEl, info);
+          const idx = parentPageInfoListeners.indexOf(oneShot);
+          if (idx > -1) parentPageInfoListeners.splice(idx, 1);
+        };
+        registerParentPageInfoListener(oneShot);
       }
     }
 
@@ -3065,8 +3186,22 @@
     }
 
     // =========================================================
-    // SCROLL-SPY, REVEAL & COUNTER OBSERVERS (WITH SCROLL & IFRAME FALLBACK)
+    // SCROLL-SPY, STAGGERED TITLE & PRECISE VIEWPORT COUNT-UP
     // =========================================================
+    const PREFERS_REDUCED_MOTION = (() => {
+      try {
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      } catch (e) {
+        return false;
+      }
+    })();
+
+    function isFullHeightIframeMode() {
+      if (!IS_IN_IFRAME) return false;
+      const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+      return document.documentElement.scrollHeight <= viewH + 80;
+    }
+
     function triggerCountUp(el) {
       if (!el || el.dataset.counted === "1") return;
       el.dataset.counted = "1";
@@ -3075,17 +3210,58 @@
       const prefix = el.dataset.prefix || "";
       const suffix = el.dataset.suffix || "";
       if (isNaN(target)) return;
-      const duration = 1100;
-      const start = performance.now();
-      function step(now) {
-        const p = Math.min((now - start) / duration, 1);
+
+      const finalLabel = `${prefix}${formatViNumber(target, decimals)}${suffix}`;
+      if (PREFERS_REDUCED_MOTION) {
+        el.textContent = finalLabel;
+        el.dataset.countDone = "1";
+        return;
+      }
+
+      const duration = 1200;
+      const wallStart = Date.now();
+      const perfStart = (typeof performance !== "undefined" && typeof performance.now === "function")
+        ? performance.now()
+        : null;
+
+      // Bắt đầu hiển thị từ 0 khi chính thức chạy (HTML ban đầu luôn giữ sẵn giá trị đích)
+      el.textContent = `${prefix}${formatViNumber(0, decimals)}${suffix}`;
+
+      let finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        el.textContent = finalLabel;
+        el.dataset.countDone = "1";
+      }
+
+      function step(rafNow) {
+        if (finished) return;
+        const wallElapsed = Date.now() - wallStart;
+        let elapsed = wallElapsed;
+        if (typeof rafNow === "number" && isFinite(rafNow) && perfStart !== null) {
+          const perfElapsed = rafNow - perfStart;
+          if (perfElapsed >= 0 && Math.abs(perfElapsed - wallElapsed) < 250) {
+            elapsed = perfElapsed;
+          }
+        }
+        const p = Math.min(Math.max(elapsed / duration, 0), 1);
         const eased = 1 - Math.pow(1 - p, 3);
         const current = target * eased;
         el.textContent = `${prefix}${formatViNumber(p < 1 ? current : target, decimals)}${suffix}`;
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          finish();
+        }
       }
+
       requestAnimationFrame(step);
+      // Chốt an toàn giá trị cuối cùng nếu Safari/iOS tạm hoãn rAF trong tab nền hoặc iframe
+      setTimeout(finish, duration + 200);
     }
+
+    let syncParentViewportNow = null;
 
     function initObservers() {
       const stickyNav = document.getElementById("sticky-nav");
@@ -3093,21 +3269,31 @@
       const progressBar = document.getElementById("scroll-progress");
 
       const revealEls = Array.from(document.querySelectorAll(".reveal"));
+      const headerEls = Array.from(document.querySelectorAll(".milestone-header"));
+      const bodyRevealEls = revealEls.filter(el => !el.classList.contains("milestone-header"));
       const countEls = Array.from(document.querySelectorAll(".count-up"));
 
-      function checkVisibleFallback() {
-        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
-        const isFullHeightIframe = IS_IN_IFRAME && document.documentElement.scrollHeight <= viewH + 60;
+      function applyViewportRange(visibleTop, visibleBottom) {
+        const pageScrollY = window.scrollY || window.pageYOffset || 0;
 
-        for (let i = 0; i < revealEls.length; i++) {
-          const el = revealEls[i];
+        for (let i = 0; i < bodyRevealEls.length; i++) {
+          const el = bodyRevealEls[i];
           if (el.classList.contains("is-visible")) continue;
-          if (isFullHeightIframe) {
-            el.classList.add("is-visible");
-            continue;
-          }
           const rect = el.getBoundingClientRect();
-          if (rect.top <= viewH + 100 && rect.bottom >= -100) {
+          const elTop = rect.top + pageScrollY;
+          const elBottom = elTop + rect.height;
+          if (elTop <= visibleBottom + 100 && elBottom >= visibleTop - 100) {
+            el.classList.add("is-visible");
+          }
+        }
+
+        for (let i = 0; i < headerEls.length; i++) {
+          const el = headerEls[i];
+          if (el.classList.contains("is-visible")) continue;
+          const rect = el.getBoundingClientRect();
+          const elTop = rect.top + pageScrollY;
+          const elBottom = elTop + rect.height;
+          if (elTop <= visibleBottom - 20 && elBottom >= visibleTop + 10) {
             el.classList.add("is-visible");
           }
         }
@@ -3115,15 +3301,53 @@
         for (let i = 0; i < countEls.length; i++) {
           const el = countEls[i];
           if (el.dataset.counted === "1") continue;
-          if (isFullHeightIframe) {
-            triggerCountUp(el);
-            continue;
-          }
           const rect = el.getBoundingClientRect();
-          if (rect.top <= viewH + 80 && rect.bottom >= -80) {
+          const elTop = rect.top + pageScrollY;
+          const elBottom = elTop + rect.height;
+          if (elTop <= visibleBottom - 30 && elBottom >= visibleTop + 20) {
             triggerCountUp(el);
           }
         }
+      }
+
+      function handleParentPageInfo(info) {
+        if (!info) return;
+        const offsetTop = Number(info.offsetTop) || 0;
+        const scrollTop = Number(info.scrollTop) || 0;
+        const clientH = Number(info.clientHeight) || window.innerHeight || 800;
+        const visibleTop = Math.max(0, scrollTop - offsetTop);
+        const visibleBottom = visibleTop + clientH;
+        applyViewportRange(visibleTop, visibleBottom);
+      }
+
+      syncParentViewportNow = function () {
+        if (latestParentPageInfo) {
+          handleParentPageInfo(latestParentPageInfo);
+        } else {
+          ensureParentPageInfoBridge();
+        }
+      };
+
+      function checkVisibleFallback() {
+        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const fullHeightIframe = isFullHeightIframeMode();
+
+        if (fullHeightIframe) {
+          // Giữ an toàn: luôn mở các khối nội dung thường (không phải header) để tránh tàng hình trong iframe
+          for (let i = 0; i < bodyRevealEls.length; i++) {
+            bodyRevealEls[i].classList.add("is-visible");
+          }
+          // Với .milestone-header và .count-up: chỉ kích hoạt theo dải tọa độ thực từ trang cha
+          if (latestParentPageInfo) {
+            handleParentPageInfo(latestParentPageInfo);
+          } else {
+            ensureParentPageInfoBridge();
+          }
+          return;
+        }
+
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        applyViewportRange(scrollY, scrollY + viewH);
       }
 
       let scrollTicking = false;
@@ -3154,7 +3378,29 @@
         notifyIframeResize();
       }, { passive: true });
 
-      if (typeof IntersectionObserver !== "undefined") {
+      if (IS_IN_IFRAME) {
+        registerParentPageInfoListener(handleParentPageInfo);
+        // Kiểm tra nhẹ định kỳ trong full-height iframe phòng CMS không phát sự kiện scroll liên tục
+        const parentPoll = setInterval(() => {
+          const hasPendingHeaders = headerEls.some(el => !el.classList.contains("is-visible"));
+          const hasPendingCounts = countEls.some(el => el.dataset.counted !== "1");
+          if (!hasPendingHeaders && !hasPendingCounts) {
+            clearInterval(parentPoll);
+            return;
+          }
+          if (isFullHeightIframeMode()) {
+            ensureParentPageInfoBridge();
+            if (latestParentPageInfo) {
+              handleParentPageInfo(latestParentPageInfo);
+            }
+          }
+        }, 450);
+      }
+
+      if (PREFERS_REDUCED_MOTION) {
+        revealEls.forEach(el => el.classList.add("is-visible"));
+        countEls.forEach(el => triggerCountUp(el));
+      } else if (typeof IntersectionObserver !== "undefined") {
         const sectionObs = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -3197,16 +3443,29 @@
           });
         }, { threshold: 0.04, rootMargin: "0px 0px 80px 0px" });
 
-        revealEls.forEach(el => revealObs.observe(el));
+        bodyRevealEls.forEach(el => revealObs.observe(el));
+
+        const headerObs = new IntersectionObserver((entries) => {
+          if (isFullHeightIframeMode()) return;
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              headerObs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15, rootMargin: "0px 0px -20px 0px" });
+
+        headerEls.forEach(el => headerObs.observe(el));
 
         const countObs = new IntersectionObserver((entries) => {
+          if (isFullHeightIframeMode()) return;
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               triggerCountUp(entry.target);
               countObs.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.1, rootMargin: "0px 0px 60px 0px" });
+        }, { threshold: 0.25, rootMargin: "0px 0px -30px 0px" });
 
         countEls.forEach(el => countObs.observe(el));
       } else {
@@ -3226,8 +3485,17 @@
     window.iFrameResizer = {
       onReady: function () {
         notifyIframeResize();
-        document.querySelectorAll(".reveal:not(.is-visible)").forEach(el => el.classList.add("is-visible"));
-        document.querySelectorAll(".count-up").forEach(el => triggerCountUp(el));
+        document.querySelectorAll(".reveal:not(.milestone-header):not(.is-visible)").forEach(el => el.classList.add("is-visible"));
+        ensureParentPageInfoBridge();
+        if (typeof syncParentViewportNow === "function") {
+          syncParentViewportNow();
+        }
+      },
+      onScroll: function () {
+        ensureParentPageInfoBridge();
+        if (typeof syncParentViewportNow === "function") {
+          syncParentViewportNow();
+        }
       }
     };
 
@@ -3247,8 +3515,15 @@
 
       if (IS_IN_IFRAME) {
         setTimeout(() => {
-          document.querySelectorAll(".reveal:not(.is-visible)").forEach(el => el.classList.add("is-visible"));
-          document.querySelectorAll(".count-up").forEach(el => triggerCountUp(el));
+          // Mở các khối nội dung thường để chống kẹt opacity: 0 trên iOS/CMS
+          document.querySelectorAll(".reveal:not(.milestone-header):not(.is-visible)").forEach(el => el.classList.add("is-visible"));
+          // Nếu là full-height iframe KHÔNG dùng iframe-resizer (không có parentIFrame), mở luôn header để tiêu đề không bị ẩn
+          if (isFullHeightIframeMode() && !(window.parentIFrame && typeof window.parentIFrame.getPageInfo === "function")) {
+            document.querySelectorAll(".milestone-header:not(.is-visible)").forEach(el => el.classList.add("is-visible"));
+          } else {
+            ensureParentPageInfoBridge();
+            if (typeof syncParentViewportNow === "function") syncParentViewportNow();
+          }
           notifyIframeResize();
         }, 900);
       }
