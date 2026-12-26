@@ -69,18 +69,23 @@
       color: #1E293B;
     }
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
+    html {
       max-width: 100%;
       overflow-x: hidden;
-      overflow-y: auto;
+      overflow-x: clip;
     }
 
     body {
+      max-width: 100%;
+      overflow-x: clip;
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
       -webkit-text-size-adjust: 100%;
+    }
+
+    @supports not (overflow-x: clip) {
+      body {
+        overflow-x: hidden;
+      }
     }
 
     /* Chống tràn ngang Grid/Flex & chuỗi dài trên Safari/macOS/Mobile */
@@ -725,9 +730,6 @@
     function notifyIframeResize() {
       if (window.parentIFrame && typeof window.parentIFrame.size === "function") {
         window.parentIFrame.size();
-      }
-      if (typeof window.sendHeight === "function") {
-        window.sendHeight();
       }
     }
 
@@ -3272,21 +3274,5 @@
 
   <!-- iframe-resizer contentWindow for seamless CMS embedding -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/iframe-resizer/4.3.9/iframeResizer.contentWindow.min.js" defer></script>
-
-  <!-- CMS iframe auto-height postMessage (ResizeObserver) -->
-  <script>
-    function sendHeight() {
-      const height = document.documentElement.scrollHeight;
-      try {
-        window.parent.postMessage({ type: 'resize-bau-cu', height: height }, '*');
-      } catch (e) {}
-    }
-    window.addEventListener('load', sendHeight, { passive: true });
-    window.addEventListener('resize', sendHeight, { passive: true });
-    if (typeof ResizeObserver !== 'undefined' && document.body) {
-      new ResizeObserver(sendHeight).observe(document.body);
-    }
-    sendHeight();
-  </script>
 
 </body></html>
