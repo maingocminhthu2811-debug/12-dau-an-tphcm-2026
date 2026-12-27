@@ -524,51 +524,61 @@
       transform: none;
     }
 
-    /* Staggered Editorial Entrance cho cụm Title 12 Dấu ấn */
+    /* Staggered Editorial Entrance cho cụm Title 12 Dấu ấn (60fps GPU translate3d) */
     .milestone-header.reveal {
       opacity: 1;
       transform: none;
       transition: none;
     }
     .milestone-header .milestone-watermark-num {
-      transform: translateX(-50%) scale(0.86);
+      transform: translate3d(-50%, -22px, 0) scale(0.84);
       opacity: 0;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-watermark-num {
-      transform: translateX(-50%) scale(1);
+      transform: translate3d(-50%, 0, 0) scale(1);
       opacity: 0.11;
     }
     .milestone-header .milestone-title-main {
-      transform: translateY(24px);
+      transform: translate3d(0, 32px, 0);
       opacity: 0;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
       will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-title-main {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
       opacity: 1;
     }
     .milestone-header .milestone-title-sub {
-      transform: translateY(18px);
+      transform: translate3d(0, 22px, 0);
       opacity: 0;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s;
       will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-title-sub {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
       opacity: 0.92;
     }
     .milestone-header .milestone-divider {
       transform-origin: center;
       transform: scaleX(0);
       opacity: 0;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s, opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.36s, opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.36s;
       will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-divider {
       transform: scaleX(1);
+      opacity: 1;
+    }
+    .milestone-header .milestone-diamond {
+      transform: rotate(-90deg) scale(0.4);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.4s, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
+      will-change: transform, opacity;
+    }
+    .milestone-header.is-visible .milestone-diamond {
+      transform: rotate(45deg) scale(1);
       opacity: 1;
     }
 
@@ -588,6 +598,7 @@
       .milestone-header .milestone-title-main,
       .milestone-header .milestone-title-sub,
       .milestone-header .milestone-divider,
+      .milestone-header .milestone-diamond,
       .bar-fill-x {
         transition: none !important;
         animation: none !important;
@@ -598,7 +609,7 @@
       }
       .milestone-header .milestone-watermark-num {
         opacity: 0.11 !important;
-        transform: translateX(-50%) scale(1) !important;
+        transform: translate3d(-50%, 0, 0) scale(1) !important;
       }
       .milestone-header .milestone-title-main {
         opacity: 1 !important;
@@ -611,6 +622,10 @@
       .milestone-header .milestone-divider {
         opacity: 1 !important;
         transform: scaleX(1) !important;
+      }
+      .milestone-header .milestone-diamond {
+        opacity: 1 !important;
+        transform: rotate(45deg) scale(1) !important;
       }
       .bar-fill-x {
         transform: scaleX(1) !important;
@@ -1287,7 +1302,7 @@
             ${m.titleSub ? `<p class="milestone-title-sub" style="color:${mainColor};">${keepViPhrases(m.titleSub)}</p>` : ""}
             <div class="milestone-divider flex items-center justify-center gap-2.5 mt-4">
               <span class="w-10 h-[2px] rounded-full opacity-40" style="background:${m.accent};"></span>
-              <span class="w-2.5 h-2.5 rotate-45 rounded-[2px]" style="background:${m.accent};"></span>
+              <span class="milestone-diamond w-2.5 h-2.5 rounded-[2px]" style="background:${m.accent};"></span>
               <span class="w-10 h-[2px] rounded-full opacity-40" style="background:${m.accent};"></span>
             </div>
           </div>
