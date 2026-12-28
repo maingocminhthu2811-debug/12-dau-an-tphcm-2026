@@ -794,7 +794,7 @@
 
       <!-- Caption -->
       <div class="max-w-4xl w-full mx-auto text-center pt-3 shrink-0">
-        <p id="lightbox-caption" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium" style="color:#F1F5F9;"></p>
+        <p id="lightbox-caption" class="text-[15px] sm:text-[17px] text-slate-100 leading-relaxed font-medium" style="color:#F1F5F9;"></p>
       </div>
     </div>
   </div>
@@ -1335,7 +1335,7 @@
       const ratio = aspectClass || "aspect-[16/10]";
       const figExtra = extraFigureClass || "";
       const radiusClass = /\brounded-/.test(figExtra) ? "" : "rounded-2xl";
-      const captionClass = extraCaptionClass || "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white shrink-0";
+      const captionClass = extraCaptionClass || "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white shrink-0";
       const useAbsoluteImg = ratio.includes("lg:flex-1") || ratio.includes("lg:h-");
       const imgFitClass = useAbsoluteImg ? "lg:absolute lg:inset-0" : "";
       const btnShrinkClass = ratio.includes("lg:h-") ? "shrink-0" : "";
@@ -1459,7 +1459,7 @@
 
             <figcaption
               id="spotlight-caption-${m.num}"
-              class="px-2 sm:px-6 pt-3.5 pb-1.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 font-medium bg-white"
+              class="px-2 sm:px-6 pt-3.5 pb-1.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 font-medium bg-white"
               style="background-color:#FFFFFF;color:#475569;"
             >
               ${first.caption}
@@ -1654,7 +1654,7 @@
           <!-- Chú thích ảnh tự động cập nhật theo slide -->
           <div
             id="auto-carousel-caption-${m.num}"
-            class="px-2 sm:px-6 pt-3.5 pb-2 text-center text-xs sm:text-sm leading-relaxed text-slate-600 font-medium bg-white min-h-[3rem] flex items-center justify-center"
+            class="px-2 sm:px-6 pt-3.5 pb-2 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 font-medium bg-white min-h-[3rem] flex items-center justify-center"
             style="background-color:#FFFFFF;color:#475569;"
           >
             ${first.caption}
@@ -1852,7 +1852,7 @@
                   </button>
                   ${hasCap ? `
                     <figcaption
-                      class="px-4 py-2.5 text-center text-xs sm:text-[13px] leading-relaxed text-slate-600 bg-white border-t border-slate-100"
+                      class="px-4 py-2.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white border-t border-slate-100"
                       style="background-color:#FFFFFF;color:#475569;"
                     >
                       ${rawCap}
@@ -1944,7 +1944,7 @@
                     style="background-color:rgba(255,255,255,0.92);color:#1E293B;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);"
                   >
                     ${hasCap ? `
-                      <span class="text-xs font-semibold text-slate-700 whitespace-nowrap" style="color:#334155;">
+                      <span class="text-[13.5px] font-semibold text-slate-700 whitespace-nowrap" style="color:#334155;">
                         ${rawCap}
                       </span>
                     ` : ""}
@@ -2113,7 +2113,7 @@
           <!-- Chú thích ảnh tự động cập nhật (tự ẩn khi slide không có chú thích) -->
           <div
             id="auto-carousel-caption-${m.num}"
-            class="px-2 sm:px-6 pt-3.5 pb-1.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 font-medium bg-white"
+            class="px-2 sm:px-6 pt-3.5 pb-1.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 font-medium bg-white"
             style="background-color:#FFFFFF;color:#475569;${firstCap ? '' : 'display:none;'}"
           >
             ${firstCap}
@@ -2169,13 +2169,13 @@
                   </div>
 
                   <div class="text-center sm:text-left">
-                    <div class="text-xs sm:text-sm font-bold uppercase tracking-wider text-orange-100">
+                    <div class="text-[13.5px] sm:text-[15.5px] font-bold uppercase tracking-wider text-orange-100">
                       Thu ngân sách nhà nước năm 2026
                     </div>
                     <div class="num-font font-bold text-3xl sm:text-4xl lg:text-[2.65rem] leading-tight tracking-tight mt-1">
                       ${animatedNumHtml(1000109, 0, "", " TỶ ĐỒNG")}
                     </div>
-                    <div class="mt-2.5 inline-block rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 px-4 py-2 text-xs sm:text-sm leading-relaxed text-white" style="background-color:rgba(255,255,255,0.2);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);">
+                    <div class="mt-2.5 inline-block rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 px-4 py-2 text-[13.5px] sm:text-[15.5px] leading-relaxed text-white" style="background-color:rgba(255,255,255,0.2);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);">
                       Vượt <strong>${animatedNumHtml(196609, 0, "", " tỷ đồng")}</strong> (tương đương ${animatedNumHtml(24.47, 2, "", "%")} dự toán Trung ương, tăng gần 25% so với 2025)
                     </div>
                   </div>
@@ -2200,7 +2200,7 @@
                   ${animatedNumHtml(10.12, 2, "", "%")}
                 </div>
                 <div class="font-extrabold text-sm text-slate-900 mt-1">Tăng trưởng GRDP</div>
-                <div class="text-xs text-slate-600 mt-1 leading-relaxed">Tốc độ tăng trưởng tổng sản phẩm trên địa bàn</div>
+                <div class="text-[13.5px] text-slate-600 mt-1 leading-relaxed">Tốc độ tăng trưởng tổng sản phẩm trên địa bàn</div>
               </div>
 
               <!-- Card 2: 2.740 tỷ đồng/ngày -->
@@ -2218,7 +2218,7 @@
                 <div class="num-font font-bold text-xl sm:text-2xl text-[#C2410C] leading-tight">
                   ${animatedNumHtml(2740, 0, "", " tỷ đồng/ngày")}
                 </div>
-                <div class="text-xs sm:text-[13px] font-semibold text-slate-700 mt-1.5 leading-relaxed">Đóng góp vào tổng thu ngân sách nhà nước</div>
+                <div class="text-[13.5px] sm:text-[14.5px] font-semibold text-slate-700 mt-1.5 leading-relaxed">Đóng góp vào tổng thu ngân sách nhà nước</div>
               </div>
 
               <!-- Card 3: Gần 148.000 tỷ đồng -->
@@ -2237,7 +2237,7 @@
                 <div class="num-font font-bold text-xl sm:text-2xl text-[#C2410C] leading-tight">
                   ${animatedNumHtml(148000, 0, "Gần ", " tỷ đồng")}
                 </div>
-                <div class="text-xs sm:text-[13px] font-semibold text-slate-700 mt-1.5 leading-relaxed">Vốn đầu tư công được giải ngân</div>
+                <div class="text-[13.5px] sm:text-[14.5px] font-semibold text-slate-700 mt-1.5 leading-relaxed">Vốn đầu tư công được giải ngân</div>
               </div>
             </div>
 
@@ -2326,7 +2326,7 @@
                     <path d="M44 8.5L45.8 12L44 15.5L42.2 12L44 8.5Z" fill="#059669"/>
                   </svg>
                   <div class="min-w-0">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#047857]">DIỆN TÍCH</div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#047857]">DIỆN TÍCH</div>
                     <div class="num-font font-bold text-lg sm:text-xl lg:text-[1.05rem] xl:text-[1.35rem] text-[#065F46] leading-tight mt-0.5">
                       ${animatedNumHtml(6772.59, 2, "", " km²")}
                     </div>
@@ -2347,7 +2347,7 @@
                     <path d="M47.5 47C47.5 43 44.8 40.5 41.5 40.5C39.8 40.5 38.2 41.2 37 42.3" stroke="#A7F3D0" stroke-width="1.65" stroke-linecap="round"/>
                   </svg>
                   <div class="min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">NĂM 2050,<br> DỰ BÁO DÂN SỐ</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-100">NĂM 2050,<br> DỰ BÁO DÂN SỐ</div>
                     <div class="num-font font-bold text-base sm:text-[1.05rem] lg:text-[0.95rem] xl:text-[1.2rem] text-white leading-tight mt-0.5">
                       ${animatedNumHtml(27, 0, "> ", " triệu người")}
                     </div>
@@ -2358,7 +2358,7 @@
               <!-- Tiêu Đề Nhỏ Mô Hình 5-5-5-10 -->
               <div class="flex items-center justify-center gap-3 mb-4">
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-emerald-200"></span>
-                <span class="text-xs sm:text-[13px] font-extrabold uppercase tracking-wide text-slate-900 text-center">
+                <span class="text-[13.5px] sm:text-[14.5px] font-extrabold uppercase tracking-wide text-slate-900 text-center">
                   Mô hình siêu đô thị đa cực, đa trung tâm
                 </span>
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-emerald-200"></span>
@@ -2427,7 +2427,7 @@
                   <div class="num-font font-bold text-2xl sm:text-[1.8rem] text-[#92400E] leading-tight">
                     ${animatedNumHtml(1194, 0, "", "")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                  <div class="text-[13.5px] text-slate-700 mt-1.5 leading-relaxed">
                     Hài cốt liệt sĩ đã quy tập (384 hài cốt có di vật)
                   </div>
                 </div>
@@ -2436,7 +2436,7 @@
                   <div class="num-font font-bold text-2xl sm:text-[1.8rem] text-[#92400E] leading-tight">
                     ${animatedNumHtml(731, 0, "", "")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                  <div class="text-[13.5px] text-slate-700 mt-1.5 leading-relaxed">
                     Hài cốt liệt sĩ được truy điệu và an táng tại Nghĩa trang Liệt sĩ Thành phố
                   </div>
                 </div>
@@ -2448,7 +2448,7 @@
                   <div class="num-font font-bold text-2xl sm:text-[1.8rem] text-[#92400E] leading-tight">
                     ${animatedNumHtml(7104, 0, "", "")}
                   </div>
-                  <div class="text-xs sm:text-[13px] text-slate-700 mt-1.5 leading-relaxed">
+                  <div class="text-[13.5px] sm:text-[14.5px] text-slate-700 mt-1.5 leading-relaxed">
                     Mẫu sinh phẩm phục vụ giám định ADN được lấy tại 18/18 nghĩa trang liệt sĩ
                   </div>
                 </div>
@@ -2490,13 +2490,13 @@
                     </svg>
                   </div>
                   <div class="text-center sm:text-left flex-1">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-purple-100">
+                    <div class="text-xs font-bold uppercase tracking-wider text-purple-100">
                       TỔNG DIỆN TÍCH MẠNG LƯỚI CÁC KHU CÔNG NGHỆ SỐ TẬP TRUNG
                     </div>
                     <div class="num-font font-bold text-2xl sm:text-3xl leading-tight mt-1">
                       ${animatedNumHtml(1231.5, 1, "KHOẢNG ", " ha")}
                     </div>
-                    <div class="mt-2 inline-block rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[11px] sm:text-xs text-purple-50">
+                    <div class="mt-2 inline-block rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs sm:text-[13.5px] text-purple-50">
                       Định hướng phát triển tại 11 vị trí trọng điểm
                     </div>
                   </div>
@@ -2516,7 +2516,7 @@
                     <div class="num-font font-bold text-xl sm:text-2xl text-[#5B21B6]">
                       ${animatedNumHtml(11, 0, "", " vị trí")}
                     </div>
-                    <div class="text-xs text-slate-700 mt-1 leading-relaxed">Mạng lưới khu công nghệ số tập trung trọng điểm</div>
+                    <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">Mạng lưới khu công nghệ số tập trung trọng điểm</div>
                   </div>
 
                   <!-- Khung Nét Đứt Chuyển Đổi Công Năng -->
@@ -2527,7 +2527,7 @@
                       <circle cx="36" cy="17" r="7.5" fill="#DDD6FE" stroke="#5B21B6" stroke-width="1.75"/>
                       <path d="M33.5 17L36 14.5L38.5 17M36 14.5V20" stroke="#5B21B6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <div class="text-xs text-[#3B0764] leading-relaxed">
+                    <div class="text-[13.5px] text-[#3B0764] leading-relaxed">
                       Chủ trương chuyển đổi công năng <strong>Trung tâm Hành chính tỉnh Bình Dương trước đây</strong> thành <strong>Trung tâm Khoa học Công nghệ</strong>.
                     </div>
                   </div>
@@ -2535,12 +2535,12 @@
 
                 <!-- Cột Phải: 7 lĩnh vực công nghệ ưu tiên phát triển -->
                 <div class="rounded-2xl bg-[#FAF8FF] border border-[#DDD6FE] p-3.5 flex flex-col">
-                  <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#5B21B6] text-center pb-2 mb-2.5 border-b border-purple-200/80 leading-snug">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-[#5B21B6] text-center pb-2 mb-2.5 border-b border-purple-200/80 leading-snug">
                     7 lĩnh vực công nghệ ưu tiên phát triển
                   </div>
                   <div class="flex flex-col gap-1.5 flex-1 justify-center">
                     ${techItems.map(t => `
-                      <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-[#4C1D95] border border-[#DDD6FE] shadow-[0_1px_2px_rgba(109,40,217,0.06)]">
+                      <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-[13.5px] font-bold bg-white text-[#4C1D95] border border-[#DDD6FE] shadow-[0_1px_2px_rgba(109,40,217,0.06)]">
                         <svg class="w-4 h-4 text-[#6D28D9] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
                         <span>${t.name}</span>
                       </div>
@@ -2615,7 +2615,7 @@
             <div>
               <div class="flex items-center justify-center gap-2.5 mb-4">
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-rose-200"></span>
-                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9F1239] text-center">
+                <span class="text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider text-[#9F1239] text-center">
                   CÁC CHÍNH SÁCH AN SINH THIẾT THỰC CHO NGƯỜI DÂN
                 </span>
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-rose-200"></span>
@@ -2626,14 +2626,14 @@
                   <div class="rounded-2xl p-4 bg-[#FFF1F2] border border-[#FECDD3] text-center flex flex-col items-center">
                     ${p.svg}
                     <div class="font-extrabold text-sm sm:text-[15px] text-[#9F1239]">${p.title}</div>
-                    <div class="text-xs text-slate-600 mt-1 leading-relaxed">${p.desc}</div>
+                    <div class="text-[13.5px] text-slate-600 mt-1 leading-relaxed">${p.desc}</div>
                   </div>
                 `).join("")}
               </div>
 
               <div class="flex items-center justify-center gap-2.5 mb-3">
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-rose-200"></span>
-                <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#9F1239] text-center">
+                <span class="text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider text-[#9F1239] text-center">
                   Thành quả nổi bật về giáo dục và y tế
                 </span>
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-rose-200"></span>
@@ -2659,7 +2659,7 @@
                     ${animatedNumHtml(1027, 0, "", "")}
                   </div>
                   <div class="font-bold text-sm mt-1">Phòng học mới hoàn thành</div>
-                  <div class="text-xs text-rose-100 mt-1">Vượt chỉ tiêu trong chiến dịch thi đua 150 ngày đêm</div>
+                  <div class="text-[13.5px] text-rose-100 mt-1">Vượt chỉ tiêu trong chiến dịch thi đua 150 ngày đêm</div>
                 </div>
 
                 <div class="rounded-2xl p-4 text-white text-center shadow-sm flex flex-col items-center" style="background: linear-gradient(135deg, #BE123C 0%, #881337 100%);">
@@ -2678,7 +2678,7 @@
                     ${animatedNumHtml(10.5, 1, "Hơn ", " triệu")}
                   </div>
                   <div class="font-bold text-sm mt-1">Người dân được khám sức khỏe</div>
-                  <div class="text-xs text-rose-100 mt-1">Ghi nhận đến ngày 30-11 trên toàn Thành phố</div>
+                  <div class="text-[13.5px] text-rose-100 mt-1">Ghi nhận đến ngày 30-11 trên toàn Thành phố</div>
                 </div>
               </div>
             </div>
@@ -2770,10 +2770,10 @@
                     <path d="M14 62Q44 57 74 62" stroke="#BBF7D0" stroke-width="1.6" stroke-linecap="round"/>
                   </svg>
                   <div class="text-center sm:text-left flex-1">
-                    <div class="font-extrabold text-xs sm:text-[13px] uppercase tracking-wide leading-snug" style="text-wrap: balance;">
+                    <div class="font-extrabold text-[13.5px] sm:text-[14.5px] uppercase tracking-wide leading-snug" style="text-wrap: balance;">
                       ${keepViPhrases('PHONG TRÀO “TOÀN DÂN CHUNG TAY BẢO VỆ MÔI TRƯỜNG, VÌ MỘT TPHCM XANH - SẠCH - ĐẸP GIAI ĐOẠN 2026-2030”')}
                     </div>
-                    <div class="mt-2 inline-block rounded-xl bg-white/15 border border-white/25 px-3 py-1.5 text-[11px] sm:text-xs text-green-50 leading-relaxed">
+                    <div class="mt-2 inline-block rounded-xl bg-white/15 border border-white/25 px-3 py-1.5 text-xs sm:text-[13.5px] text-green-50 leading-relaxed">
                       ${keepViPhrases("Gắn với mục tiêu trồng một triệu cây xanh trong nhiệm kỳ 2025-2030 tại 168 phường, xã, đặc khu")}
                     </div>
                   </div>
@@ -2782,7 +2782,7 @@
 
               <div class="flex items-center justify-center gap-2.5 mb-3.5">
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-green-200"></span>
-                <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#166534] text-center">
+                <span class="text-xs sm:text-[13.5px] font-extrabold uppercase tracking-wider text-[#166534] text-center">
                   Những dấu mốc và con số biết nói (*)
                 </span>
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-green-200"></span>
@@ -2794,13 +2794,13 @@
                     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-11 h-11 shrink-0">${it.svg}</svg>
                     <div class="min-w-0">
                       <div class="num-font font-bold text-base sm:text-[17px] lg:text-[14.5px] xl:text-[18px] text-[#15803D] leading-tight">${it.val}</div>
-                      <div class="text-[11.5px] text-slate-700 leading-snug mt-0.5">${keepViPhrases(it.label)}</div>
+                      <div class="text-[13px] text-slate-700 leading-snug mt-0.5">${keepViPhrases(it.label)}</div>
                     </div>
                   </div>
                 `).join("")}
               </div>
 
-              <div class="mt-3 text-right text-[12px] italic text-[#526A60]">
+              <div class="mt-3 text-right text-[13.5px] italic text-[#526A60]">
                 (*) Số liệu tính đến ngày 27&#8209;11
               </div>
             </div>
@@ -2841,7 +2841,7 @@
                     <div class="num-font font-bold text-2xl sm:text-3xl leading-tight">
                       ${animatedNumHtml(197, 0, "", " HUY CHƯƠNG VÀNG")}
                     </div>
-                    <div class="mt-2 inline-block rounded-full bg-white/20 border border-white/25 px-3 py-1 text-[11px] sm:text-xs text-amber-50">
+                    <div class="mt-2 inline-block rounded-full bg-white/20 border border-white/25 px-3 py-1 text-xs sm:text-[13.5px] text-amber-50">
                       Đoàn thể thao Thành phố trở lại ngôi nhất toàn đoàn sau 24 năm
                     </div>
                   </div>
@@ -2868,7 +2868,7 @@
                   <div class="num-font font-bold text-xl sm:text-2xl text-[#A16207]">
                     ${animatedNumHtml(12343, 0, "> ", " lượt")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">Thành viên các đoàn thể thao tham dự Đại hội</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">Thành viên các đoàn thể thao tham dự Đại hội</div>
                 </div>
 
                 <div class="rounded-2xl bg-[#FEFCE8] border border-[#FDE68A] p-4 text-center flex flex-col items-center">
@@ -2890,7 +2890,7 @@
                   <div class="num-font font-bold text-xl sm:text-2xl text-[#A16207]">
                     ${animatedNumHtml(57317, 0, "> ", " lượt")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">Khán giả trực tiếp theo dõi các môn thi đấu</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">Khán giả trực tiếp theo dõi các môn thi đấu</div>
                 </div>
 
                 <div class="rounded-2xl bg-[#FEFCE8] border border-[#FDE68A] p-4 text-center flex flex-col items-center">
@@ -2914,7 +2914,7 @@
                   <div class="num-font font-bold text-xl sm:text-2xl text-[#A16207]">
                     ${animatedNumHtml(76078, 0, "≈ ", "")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">Đêm phòng lưu trú</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">Đêm phòng lưu trú</div>
                 </div>
 
                 <div class="rounded-2xl bg-[#FEFCE8] border border-[#FDE68A] p-4 text-center flex flex-col items-center">
@@ -2936,7 +2936,7 @@
                   <div class="num-font font-bold text-xl sm:text-2xl text-[#A16207]">
                     ${animatedNumHtml(148, 0, "≈ ", " tỷ đồng")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">Thu từ các đoàn và khán giả ngoài tỉnh</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">Thu từ các đoàn và khán giả ngoài tỉnh</div>
                 </div>
               </div>
             </div>
@@ -2954,7 +2954,7 @@
                 <div>
                   <div class="flex items-center justify-center gap-2 mb-3.5">
                     <span class="hidden sm:inline-block flex-1 h-[1px] bg-fuchsia-200"></span>
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#86198F] text-center">
+                    <span class="text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider text-[#86198F] text-center">
                       Du lịch thành phố bứt phá – Nâng tầm điểm đến quốc tế
                     </span>
                     <span class="hidden sm:inline-block flex-1 h-[1px] bg-fuchsia-200"></span>
@@ -2975,11 +2975,11 @@
                       <path d="M22 6L23 8.5L25.5 9.5L23 10.5L22 13L21 10.5L18.5 9.5L21 8.5L22 6Z" fill="#FEF08A"/>
                     </svg>
                     <div class="text-center sm:text-left flex-1">
-                      <div class="text-xs font-bold uppercase tracking-wider text-fuchsia-100">TỔNG THU DU LỊCH ƯỚC ĐẠT</div>
+                      <div class="text-[13.5px] font-bold uppercase tracking-wider text-fuchsia-100">TỔNG THU DU LỊCH ƯỚC ĐẠT</div>
                       <div class="num-font font-bold text-3xl sm:text-4xl mt-1">
                         ${animatedNumHtml(365000, 0, "", " TỶ ĐỒNG")}
                       </div>
-                      <div class="mt-2 inline-block rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs text-fuchsia-50">
+                      <div class="mt-2 inline-block rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[13.5px] text-fuchsia-50">
                         Tăng ${animatedNumHtml(31.3, 1, "", "%")} so với năm 2025 · Vượt ${animatedNumHtml(10.6, 1, "", "%")} kế hoạch
                       </div>
                     </div>
@@ -3007,7 +3007,7 @@
                       <div class="num-font font-bold text-xl sm:text-2xl text-[#A21CAF]">
                         ${animatedNumHtml(11, 0, "Hơn ", " triệu")}
                       </div>
-                      <div class="text-xs text-slate-600 mt-0.5">Lượt khách quốc tế</div>
+                      <div class="text-[13.5px] text-slate-600 mt-0.5">Lượt khách quốc tế</div>
                     </div>
                   </div>
 
@@ -3025,7 +3025,7 @@
                     </svg>
                     <div>
                       <div class="font-extrabold text-sm text-[#86198F] leading-snug">“Điểm đến Thành phố hàng đầu thế giới”</div>
-                      <div class="text-xs text-slate-600 mt-1 leading-relaxed">Lần đầu tiên được vinh danh tại World Travel Awards 2026</div>
+                      <div class="text-[13.5px] text-slate-600 mt-1 leading-relaxed">Lần đầu tiên được vinh danh tại World Travel Awards 2026</div>
                     </div>
                   </div>
                 </div>
@@ -3036,7 +3036,7 @@
                 <div>
                   <div class="flex items-center justify-center gap-2 mb-3.5">
                     <span class="hidden sm:inline-block flex-1 h-[1px] bg-purple-200"></span>
-                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#6B21A8] text-center">
+                    <span class="text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider text-[#6B21A8] text-center">
                       Đối ngoại địa phương kết nối nguồn lực quốc tế
                     </span>
                     <span class="hidden sm:inline-block flex-1 h-[1px] bg-purple-200"></span>
@@ -3054,7 +3054,7 @@
                       </svg>
                       <div class="min-w-0">
                         <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(30, 0, "", "")}</div>
-                        <div class="text-[11.5px] text-slate-600 mt-0.5 leading-snug">Chuyến công tác nước ngoài của lãnh đạo Thành phố tới gần 20 quốc gia, vùng lãnh thổ thuộc 4 châu lục</div>
+                        <div class="text-[13px] text-slate-600 mt-0.5 leading-snug">Chuyến công tác nước ngoài của lãnh đạo Thành phố tới gần 20 quốc gia, vùng lãnh thổ thuộc 4 châu lục</div>
                       </div>
                     </div>
 
@@ -3071,7 +3071,7 @@
                       </svg>
                       <div class="min-w-0">
                         <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(160, 0, "Hơn ", "")}</div>
-                        <div class="text-[11.5px] text-slate-600 mt-0.5 leading-snug">Đoàn lãnh đạo cấp cao và tổ chức nước ngoài đến làm việc</div>
+                        <div class="text-[13px] text-slate-600 mt-0.5 leading-snug">Đoàn lãnh đạo cấp cao và tổ chức nước ngoài đến làm việc</div>
                       </div>
                     </div>
 
@@ -3088,7 +3088,7 @@
                       </svg>
                       <div class="min-w-0">
                         <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(12, 0, "", "")}</div>
-                        <div class="text-[11.5px] text-slate-600 mt-0.5 leading-snug">Văn kiện hợp tác cấp thành phố được ký kết</div>
+                        <div class="text-[13px] text-slate-600 mt-0.5 leading-snug">Văn kiện hợp tác cấp thành phố được ký kết</div>
                       </div>
                     </div>
 
@@ -3104,7 +3104,7 @@
                       </svg>
                       <div class="min-w-0">
                         <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(60, 0, "Hơn ", "")}</div>
-                        <div class="text-[11.5px] text-slate-600 mt-0.5 leading-snug">Sự kiện quốc tế tổ chức có lãnh đạo Trung ương và Thành phố tham dự</div>
+                        <div class="text-[13px] text-slate-600 mt-0.5 leading-snug">Sự kiện quốc tế tổ chức có lãnh đạo Trung ương và Thành phố tham dự</div>
                       </div>
                     </div>
 
@@ -3123,7 +3123,7 @@
                       </svg>
                       <div class="min-w-0">
                         <div class="num-font font-bold text-lg sm:text-xl text-[#7E22CE] leading-snug">${animatedNumHtml(88, 0, "", " tỉnh/thành")} và ${animatedNumHtml(19, 0, "", " cơ quan, tổ chức")}</div>
-                        <div class="text-[11.5px] text-slate-600 mt-0.5 leading-snug">Duy trì quan hệ hữu nghị và hợp tác quốc tế</div>
+                        <div class="text-[13px] text-slate-600 mt-0.5 leading-snug">Duy trì quan hệ hữu nghị và hợp tác quốc tế</div>
                       </div>
                     </div>
                   </div>
@@ -3142,7 +3142,7 @@
                     </svg>
                     <div class="min-w-0">
                       <div class="num-font font-bold text-lg sm:text-xl lg:text-[1.05rem] xl:text-[1.3rem] leading-tight">${animatedNumHtml(200, 0, "Gần ", " tỷ USD")}</div>
-                      <div class="text-xs text-fuchsia-100 mt-0.5">${keepViPhrases("Kim ngạch xuất nhập khẩu")}</div>
+                      <div class="text-[13.5px] text-fuchsia-100 mt-0.5">${keepViPhrases("Kim ngạch xuất nhập khẩu")}</div>
                     </div>
                   </div>
                   <div class="rounded-xl p-3.5 text-white flex items-center gap-3" style="background: linear-gradient(135deg, #9333EA 0%, #6B21A8 100%);">
@@ -3159,7 +3159,7 @@
                     </svg>
                     <div class="min-w-0">
                       <div class="num-font font-bold text-lg sm:text-xl lg:text-[1.05rem] xl:text-[1.3rem] leading-tight">${animatedNumHtml(20, 0, "≈ ", " tỷ USD")}</div>
-                      <div class="text-xs text-purple-100 mt-0.5">${keepViPhrases("Thu hút đầu tư trực tiếp nước ngoài")}</div>
+                      <div class="text-[13.5px] text-purple-100 mt-0.5">${keepViPhrases("Thu hút đầu tư trực tiếp nước ngoài")}</div>
                     </div>
                   </div>
                 </div>
@@ -3194,7 +3194,7 @@
                   <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(19.62, 2, "↓ ", "%")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Số người nghiện và người sử dụng trái phép chất ma túy so với cuối năm 2025")}</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Số người nghiện và người sử dụng trái phép chất ma túy so với cuối năm 2025")}</div>
                 </div>
               </div>
 
@@ -3216,7 +3216,7 @@
                   <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(6936, 0, "", " vụ")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Khám phá, xử lý tội phạm ma túy")}</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Khám phá, xử lý tội phạm ma túy")}</div>
                 </div>
               </div>
 
@@ -3237,7 +3237,7 @@
                   <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(16304, 0, "", "")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Bị can bị khởi tố")}</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Bị can bị khởi tố")}</div>
                 </div>
               </div>
 
@@ -3259,7 +3259,7 @@
                   <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(785, 0, "> ", " kg")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Ma túy các loại bị thu giữ")}</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Ma túy các loại bị thu giữ")}</div>
                 </div>
               </div>
 
@@ -3286,7 +3286,7 @@
                   <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(168, 0, "", "/168")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Xã, phường, đặc khu triển khai hệ thống giám sát, chỉ đạo, điều hành số")}</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Xã, phường, đặc khu triển khai hệ thống giám sát, chỉ đạo, điều hành số")}</div>
                 </div>
               </div>
 
@@ -3309,7 +3309,7 @@
                   <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(46, 0, "", " điểm")}
                   </div>
-                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Không gian tuyên truyền, giáo dục cộng đồng (11 điểm đã vận hành, 35 điểm đang xây dựng)")}</div>
+                  <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Không gian tuyên truyền, giáo dục cộng đồng (11 điểm đã vận hành, 35 điểm đang xây dựng)")}</div>
                 </div>
               </div>
             </div>
@@ -3356,13 +3356,13 @@
 
       const infraBlock = m.infraProjects ? `
         <div class="mt-6 pt-5 border-t border-slate-100">
-          <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3.5" style="color:${m.accentDark};">
+          <div class="text-center text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider mb-3.5" style="color:${m.accentDark};">
             Các công trình hạ tầng chiến lược và kinh tế biển nổi bật
           </div>
           <div class="grid ${infraGridCols} gap-2.5">
             ${m.infraProjects.map((item, i) => `
               <div class="${i === m.infraProjects.length - 1 ? infraLastSpan : ''} rounded-xl p-3.5 border" style="background:${m.tintBg}; border-color:${m.accent}28;">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color:${m.accent};">${item.tag}</div>
+                <div class="text-xs font-extrabold uppercase tracking-wider" style="color:${m.accent};">${item.tag}</div>
                 <div class="font-bold text-sm text-slate-900 mt-0.5 leading-snug">${keepViPhrases(item.name)}</div>
               </div>
             `).join("")}
@@ -3372,17 +3372,17 @@
 
       const techBlock = m.techDomains ? `
         <div class="mt-5 pt-4 border-t border-purple-100">
-          <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3" style="color:${m.accentDark};">
+          <div class="text-center text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider mb-3" style="color:${m.accentDark};">
             7 lĩnh vực công nghệ ưu tiên phát triển
           </div>
           <div class="flex flex-wrap justify-center gap-2">
             ${m.techDomains.map(d => `
-              <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold bg-white border shadow-sm" style="color:${m.accentDark}; border-color:${m.accent}40;">
+              <span class="px-3.5 py-1.5 rounded-full text-[13.5px] sm:text-[14.5px] font-bold bg-white border shadow-sm" style="color:${m.accentDark}; border-color:${m.accent}40;">
                 ${d}
               </span>
             `).join("")}
           </div>
-          <div class="mt-3.5 rounded-xl p-3.5 text-center text-xs sm:text-[13.5px] leading-relaxed" style="background:${m.tintBg}; color:${m.accentDark};">
+          <div class="mt-3.5 rounded-xl p-3.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed" style="background:${m.tintBg}; color:${m.accentDark};">
             Chủ trương chuyển đổi công năng <strong>Trung tâm Hành chính tỉnh Bình Dương trước đây</strong> thành <strong>Trung tâm Khoa học Công nghệ</strong>.
           </div>
         </div>
@@ -3424,7 +3424,7 @@
             ${(m.num === "07" || m.num === "10") ? buildDataWidget(m) : (m.kpis && m.kpis.length ? `
               <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-6" style="background-color:#FFFFFF;">
                 ${m.hideKpiTitle ? "" : `
-                  <div class="text-center text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-4" style="color:${m.accentDark};">
+                  <div class="text-center text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider mb-4" style="color:${m.accentDark};">
                     ${m.kpiTitle || "Những con số nổi bật"}
                   </div>
                 `}
@@ -3434,7 +3434,7 @@
                       <div class="num-font font-bold text-2xl sm:text-[1.75rem] leading-tight" style="color:${m.accent};">
                         ${animatedNumHtml(k.target, k.decimals, k.prefix, k.suffix)}
                       </div>
-                      <div class="text-xs sm:text-[13px] text-slate-700 mt-1.5 leading-relaxed">${keepViPhrases(k.label)}</div>
+                      <div class="text-[13.5px] sm:text-[14.5px] text-slate-700 mt-1.5 leading-relaxed">${keepViPhrases(k.label)}</div>
                     </div>
                   `).join("")}
                 </div>
@@ -3471,7 +3471,7 @@
                 sIdx + 1,
                 "aspect-[16/10]",
                 "h-full rounded-none sm:rounded-2xl",
-                "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
               )).join("")}
             </div>
           </div>
@@ -3518,7 +3518,7 @@
                   pIdx,
                   "aspect-[16/10] lg:aspect-auto lg:h-[320px]",
                   "h-full",
-                  "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                  "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
                 )}
               </div>
             `).join("")}
@@ -3549,7 +3549,7 @@
               0,
               "aspect-[16/9] lg:aspect-[21/9]",
               "rounded-none sm:rounded-2xl",
-              "px-4 py-3 sm:py-3.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 bg-white shrink-0"
+              "px-4 py-3 sm:py-3.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white shrink-0"
             ) : ""}
             ${stripTravelPhotos.length ? `
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
@@ -3559,7 +3559,7 @@
                   sIdx + 1,
                   "aspect-[16/10]",
                   "h-full rounded-none sm:rounded-2xl",
-                  "px-4 py-3 text-center text-xs sm:text-[13.5px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                  "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
                 )).join("")}
               </div>
             ` : ""}
@@ -3589,7 +3589,7 @@
             0,
             "aspect-[16/9] lg:aspect-[21/9]",
             "rounded-none sm:rounded-2xl",
-            "px-4 py-3 sm:py-3.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 bg-white shrink-0"
+            "px-4 py-3 sm:py-3.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white shrink-0"
           )}
         </div>
       ` : "";
@@ -3638,7 +3638,7 @@
                 gIdx + 1,
                 "aspect-[4/3]",
                 "h-full",
-                "px-3 py-2.5 text-center text-xs leading-snug text-slate-600 bg-white flex-1 flex items-center justify-center"
+                "px-3 py-2.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
               )).join("")}
             </div>
           </div>
