@@ -2019,7 +2019,7 @@
       `;
     }
 
-    // KHUNG ẢNH TO FULL MÀN HÌNH TỰ ĐỘNG TRƯỢT QUA (Dấu ấn 01)
+    // KHUNG ẢNH LỚN NỀN SÁNG TỰ ĐỘNG TRƯỢT QUA 5 HÌNH, KHÔNG CẮT HÌNH (Dấu ấn 01)
     function buildFullBleedAutoCarousel(m) {
       const photos = m.photos || [];
       if (!photos.length) return "";
@@ -2030,17 +2030,17 @@
         <div
           id="auto-carousel-${m.num}"
           data-auto-carousel="${m.num}"
-          class="reveal w-full mt-8 select-none"
-          style="-webkit-user-select:none;user-select:none;"
+          class="reveal bg-white rounded-3xl border border-rose-200/90 shadow-md p-3.5 sm:p-5 mt-7 select-none"
+          style="background-color:#FFFFFF;-webkit-user-select:none;user-select:none;"
         >
           <div
-            class="relative w-full aspect-[3/2] sm:aspect-[16/10] lg:aspect-auto lg:h-[82vh] lg:min-h-[540px] lg:max-h-[820px] overflow-hidden bg-slate-900 shadow-lg"
-            style="background-color:#0F172A;"
+            class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-white"
+            style="background-color:#FFFFFF;"
           >
             <div
               id="auto-carousel-track-${m.num}"
               class="flex w-full h-full"
-              style="transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); will-change: transform;"
+              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); will-change: transform;"
             >
               ${photos.map((p, idx) => {
                 const rawCap = (p.caption || "").trim();
@@ -2051,30 +2051,15 @@
                   <button
                     type="button"
                     onclick="openLightbox('${m.num}', ${idx})"
-                    class="relative block w-full h-full shrink-0 overflow-hidden bg-slate-900 cursor-zoom-in text-left select-none"
-                    style="background-color:#0F172A;color:#FFFFFF;"
+                    class="relative flex items-center justify-center w-full h-full shrink-0 overflow-hidden bg-white cursor-zoom-in text-left select-none"
+                    style="background-color:#FFFFFF;color:#1E293B;"
                     aria-label="${rawCap ? `Phóng to ảnh ${idx + 1}: ${safeCap}` : `Phóng to ảnh ${idx + 1}`}"
                   >
                     <img
-                      src="${getImgSrc(p, false)}"
-                      alt=""
-                      width="1280"
-                      height="800"
-                      aria-hidden="true"
-                      draggable="false"
-                      loading="${idx === 0 ? 'eager' : 'lazy'}"
-                      decoding="async"
-                      referrerpolicy="no-referrer"
-                      data-stage="0"
-                      onerror="handleImgFallback(this, '${encFile}', '${p.id || ''}', false, '${encAltFile}')"
-                      class="absolute inset-0 z-0 w-full h-full object-cover scale-110 pointer-events-none"
-                      style="-webkit-filter:blur(24px);filter:blur(24px);opacity:0.42;"
-                    />
-                    <img
                       src="${getImgSrc(p, true)}"
                       alt="${safeCap}"
-                      width="1920"
-                      height="1280"
+                      width="1500"
+                      height="1000"
                       draggable="false"
                       loading="${idx === 0 ? 'eager' : 'lazy'}"
                       decoding="async"
@@ -2082,7 +2067,7 @@
                       data-stage="0"
                       onload="notifyIframeResize()"
                       onerror="handleImgFallback(this, '${encFile}', '${p.id || ''}', true, '${encAltFile}')"
-                      class="relative z-[1] w-full h-full object-contain pointer-events-none"
+                      class="w-full h-full object-contain rounded-xl pointer-events-none"
                     />
                   </button>
                 `;
@@ -2092,13 +2077,13 @@
             <!-- Chỉ số ảnh & biểu tượng phóng to gọn nhẹ -->
             <span
               id="auto-carousel-counter-${m.num}"
-              class="absolute top-4 left-4 sm:left-6 z-10 px-3 py-1 rounded-full bg-slate-900/65 text-white num-font text-xs font-bold backdrop-blur-sm pointer-events-none"
-              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+              class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-slate-900/65 text-white num-font text-xs font-bold backdrop-blur-sm pointer-events-none"
+              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
             >1 / ${photos.length}</span>
 
             <span
-              class="absolute top-4 right-4 sm:right-6 z-10 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center backdrop-blur-sm pointer-events-none"
-              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center backdrop-blur-sm pointer-events-none"
+              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
               aria-hidden="true"
             >
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -2109,51 +2094,46 @@
               type="button"
               onclick="event.stopPropagation(); stepAutoCarousel('${m.num}', -1)"
               aria-label="Ảnh trước"
-              class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+              class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
+              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
             >
-              <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             <button
               type="button"
               onclick="event.stopPropagation(); stepAutoCarousel('${m.num}', 1)"
               aria-label="Ảnh tiếp theo"
-              class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+              class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
+              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
             >
-              <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
             </button>
-
-            <!-- Chấm chỉ báo bấm chuyển ảnh nhanh nổi gọn ở cạnh dưới -->
-            <div
-              class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 px-3.5 py-2 rounded-full"
-              style="background-color:rgba(15,23,42,0.48);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
-              role="tablist"
-              aria-label="Chuyển ảnh trong khung trình chiếu"
-            >
-              ${photos.map((p, idx) => `
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected="${idx === 0 ? 'true' : 'false'}"
-                  aria-label="Chuyển tới ảnh ${idx + 1}"
-                  data-carousel-dot="${m.num}"
-                  data-idx="${idx}"
-                  onclick="event.stopPropagation(); goAutoCarouselSlide('${m.num}', ${idx}, true)"
-                  class="h-2.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-8' : 'w-2.5'}"
-                  style="background-color:${idx === 0 ? m.accent : '#CBD5E1'};"
-                ></button>
-              `).join("")}
-            </div>
           </div>
 
           <!-- Chú thích ảnh tự động cập nhật (tự ẩn khi slide không có chú thích) -->
           <div
             id="auto-carousel-caption-${m.num}"
-            class="max-w-5xl mx-auto px-4 sm:px-6 pt-3.5 pb-1 text-center text-xs sm:text-sm leading-relaxed text-slate-600 font-medium"
-            style="color:#475569;${firstCap ? '' : 'display:none;'}"
+            class="px-2 sm:px-6 pt-3.5 pb-1.5 text-center text-xs sm:text-sm leading-relaxed text-slate-600 font-medium bg-white"
+            style="background-color:#FFFFFF;color:#475569;${firstCap ? '' : 'display:none;'}"
           >
             ${firstCap}
+          </div>
+
+          <!-- Chấm chỉ báo 5 ảnh bấm chọn nhanh -->
+          <div class="flex items-center justify-center gap-2 pt-3 pb-0.5" role="tablist" aria-label="Chuyển ảnh trong khung trình chiếu">
+            ${photos.map((p, idx) => `
+              <button
+                type="button"
+                role="tab"
+                aria-selected="${idx === 0 ? 'true' : 'false'}"
+                aria-label="Chuyển tới ảnh ${idx + 1}"
+                data-carousel-dot="${m.num}"
+                data-idx="${idx}"
+                onclick="goAutoCarouselSlide('${m.num}', ${idx}, true)"
+                class="h-2.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-8' : 'w-2.5'}"
+                style="background-color:${idx === 0 ? m.accent : '#CBD5E1'};"
+              ></button>
+            `).join("")}
           </div>
         </div>
       `;
@@ -3419,16 +3399,14 @@
         `;
       }
 
-      // DẤU ẤN 01: Văn bản 2 cột báo chí trong thẻ trắng bo góc có viền trái nhấn đỏ #D91E2A + 1 khung ảnh lớn Full-bleed tự trượt qua 5 hình
+      // DẤU ẤN 01: Văn bản 2 cột báo chí trong thẻ trắng bo góc có viền trái nhấn đỏ #D91E2A + Khung ảnh lớn nền sáng tự trượt qua 5 hình
       if (m.num === "01") {
-        return {
-          bodyHtml: `
-            <div class="reveal bg-white rounded-3xl border border-slate-200/80 border-l-[5px] shadow-md p-6 sm:p-8 md:p-10" style="background-color:#FFFFFF; border-left-color:#D91E2A;">
-              ${formatVerbatimParagraphs(m.paragraphs, true)}
-            </div>
-          `,
-          fullBleedHtml: buildFullBleedAutoCarousel(m)
-        };
+        return `
+          <div class="reveal bg-white rounded-3xl border border-slate-200/80 border-l-[5px] shadow-md p-6 sm:p-8 md:p-10" style="background-color:#FFFFFF; border-left-color:#D91E2A;">
+            ${formatVerbatimParagraphs(m.paragraphs, true)}
+          </div>
+          ${buildFullBleedAutoCarousel(m)}
+        `;
       }
 
       // DẤU ẤN 02, 07, 10 (Đảo chiều: Trái Chữ 7 cột | Phải Ảnh + KPI (02) hoặc Infographic SVG (07, 10) 5 cột)
