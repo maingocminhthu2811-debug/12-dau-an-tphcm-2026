@@ -21,10 +21,10 @@
   <meta name="twitter:description" content="Toàn cảnh 12 dấu ấn nổi bật của Thành phố Hồ Chí Minh năm 2026.">
   <meta name="twitter:image" content="./assets/aistudio/TPHCM._a_nh_HOA_NG_TRIE__U_27_d09ab90d.jpg">
 
-  <!-- Google Fonts: Be Vietnam Pro (400-900) & Space Grotesk (700) -->
+  <!-- Google Fonts: Be Vietnam Pro (400-900, 400 italic), Noto Serif (900) & Space Grotesk (700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&amp;family=Noto+Serif:wght@700;800;900&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&amp;family=Noto+Serif:wght@900&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -139,26 +139,16 @@
       transform-box: fill-box;
     }
 
-    /* Đảm bảo -webkit-backdrop-filter cho Safari macOS/iOS */
-    .backdrop-blur-sm {
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
-    }
+    /* Đảm bảo -webkit-backdrop-filter cho Lightbox trên Safari macOS/iOS */
     .backdrop-blur-md {
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
     }
-    .backdrop-blur-xl {
-      -webkit-backdrop-filter: blur(24px);
-      backdrop-filter: blur(24px);
-    }
 
     /* Khóa màu nền sáng chống Dark Mode tự đảo màu từ CMS/Safari */
     #sticky-nav {
-      background-color: rgba(255, 255, 255, 0.92);
+      background-color: rgba(255, 255, 255, 0.96);
       color: #1E293B;
-      -webkit-backdrop-filter: blur(24px);
-      backdrop-filter: blur(24px);
       -webkit-user-select: none;
       user-select: none;
     }
@@ -175,6 +165,7 @@
     }
     .milestone-section {
       color: #1E293B;
+      contain: layout style;
     }
     @supports (overflow-x: clip) {
       .milestone-section {
@@ -538,7 +529,6 @@
       transform: translate3d(-50%, -22px, 0) scale(0.84);
       opacity: 0;
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-watermark-num {
       transform: translate3d(-50%, 0, 0) scale(1);
@@ -548,7 +538,6 @@
       transform: translate3d(0, 32px, 0);
       opacity: 0;
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
-      will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-title-main {
       transform: translate3d(0, 0, 0);
@@ -558,7 +547,6 @@
       transform: translate3d(0, 22px, 0);
       opacity: 0;
       transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.24s;
-      will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-title-sub {
       transform: translate3d(0, 0, 0);
@@ -569,7 +557,6 @@
       transform: scaleX(0);
       opacity: 0;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.36s, opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.36s;
-      will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-divider {
       transform: scaleX(1);
@@ -579,7 +566,6 @@
       transform: rotate(-90deg) scale(0.4);
       opacity: 0;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.4s, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
-      will-change: transform, opacity;
     }
     .milestone-header.is-visible .milestone-diamond {
       transform: rotate(45deg) scale(1);
@@ -652,7 +638,7 @@
   <!-- ========================================================= -->
   <!-- STICKY NAVIGATION BAR (HIỆN KHI CUỘN QUA HERO)            -->
   <!-- ========================================================= -->
-  <header id="sticky-nav" class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
+  <header id="sticky-nav" class="fixed top-0 left-0 right-0 z-50 bg-white/95 border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-center gap-3">
       <nav id="sticky-pills" aria-label="Điều hướng 12 dấu ấn" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-1 px-1"></nav>
     </div>
@@ -677,6 +663,7 @@
           width="1600"
           height="900"
           draggable="false"
+          loading="eager"
           decoding="async"
           fetchpriority="high"
           referrerpolicy="no-referrer"
@@ -819,10 +806,16 @@
       try { return window.self !== window.top; } catch (e) { return true; }
     })();
 
+    let iframeResizeTimer = null;
     function notifyIframeResize() {
-      if (window.parentIFrame && typeof window.parentIFrame.size === "function") {
-        window.parentIFrame.size();
-      }
+      if (!(window.parentIFrame && typeof window.parentIFrame.size === "function")) return;
+      if (iframeResizeTimer) clearTimeout(iframeResizeTimer);
+      iframeResizeTimer = setTimeout(() => {
+        iframeResizeTimer = null;
+        if (window.parentIFrame && typeof window.parentIFrame.size === "function") {
+          window.parentIFrame.size();
+        }
+      }, 150);
     }
 
     function getImgSrc(photo, isFull) {
@@ -1368,7 +1361,7 @@
               onerror="handleImgFallback(this, '${encFile}', '${photo.id || ''}', false, '${encAltFile}')"
               class="w-full h-full object-cover ${imgFitClass} pointer-events-none transition-transform duration-500 group-hover:scale-105"
             />
-            <span class="zoom-hover-badge absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/55 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm pointer-events-none" style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);" aria-hidden="true">
+            <span class="zoom-hover-badge absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;" aria-hidden="true">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             </span>
           </button>
@@ -1424,13 +1417,13 @@
 
               <span
                 id="spotlight-counter-${m.num}"
-                class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-slate-900/65 text-white num-font text-xs font-bold backdrop-blur-sm pointer-events-none"
-                style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+                class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-slate-900/75 text-white num-font text-xs font-bold pointer-events-none"
+                style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
               >1 / ${photos.length}</span>
 
               <span
-                class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center backdrop-blur-sm pointer-events-none"
-                style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+                class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/75 text-white flex items-center justify-center pointer-events-none"
+                style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
                 aria-hidden="true"
               >
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -1441,8 +1434,8 @@
                 type="button"
                 onclick="event.stopPropagation(); stepSpotlightPhoto('${m.num}', -1)"
                 aria-label="Ảnh trước"
-                class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-                style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+                class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white flex items-center justify-center transition cursor-pointer"
+                style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
               >
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
@@ -1450,8 +1443,8 @@
                 type="button"
                 onclick="event.stopPropagation(); stepSpotlightPhoto('${m.num}', 1)"
                 aria-label="Ảnh tiếp theo"
-                class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-                style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+                class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white flex items-center justify-center transition cursor-pointer"
+                style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
               >
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
               </button>
@@ -1568,7 +1561,7 @@
     function buildAutoCarouselGallery(m) {
       const photos = m.photos || [];
       if (!photos.length) return "";
-      autoCarouselState[m.num] = { idx: 0, total: photos.length, timer: null, paused: false };
+      autoCarouselState[m.num] = { idx: 0, total: photos.length, timer: null, paused: false, inView: true };
       const first = photos[0];
 
       return `
@@ -1582,7 +1575,7 @@
             <div
               id="auto-carousel-track-${m.num}"
               class="flex w-full h-full"
-              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); will-change: transform;"
+              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0);"
             >
               ${photos.map((p, idx) => {
                 const safeCap = escapeHtmlAttr(p.caption || "");
@@ -1602,7 +1595,7 @@
                       width="1600"
                       height="900"
                       draggable="false"
-                      loading="${idx === 0 ? 'eager' : 'lazy'}"
+                      loading="lazy"
                       decoding="async"
                       referrerpolicy="no-referrer"
                       data-stage="0"
@@ -1618,13 +1611,13 @@
             <!-- Chỉ số ảnh & biểu tượng phóng to -->
             <span
               id="auto-carousel-counter-${m.num}"
-              class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-slate-900/65 text-white num-font text-xs font-bold backdrop-blur-sm pointer-events-none"
-              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-slate-900/75 text-white num-font text-xs font-bold pointer-events-none"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
             >1 / ${photos.length}</span>
 
             <span
-              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center backdrop-blur-sm pointer-events-none"
-              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/75 text-white flex items-center justify-center pointer-events-none"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
               aria-hidden="true"
             >
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -1635,8 +1628,8 @@
               type="button"
               onclick="event.stopPropagation(); stepAutoCarousel('${m.num}', -1)"
               aria-label="Ảnh trước"
-              class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white flex items-center justify-center transition cursor-pointer"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
@@ -1644,8 +1637,8 @@
               type="button"
               onclick="event.stopPropagation(); stepAutoCarousel('${m.num}', 1)"
               aria-label="Ảnh tiếp theo"
-              class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white flex items-center justify-center transition cursor-pointer"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
             </button>
@@ -1731,18 +1724,36 @@
       if (!state) return;
       if (state.timer) clearInterval(state.timer);
       state.timer = setInterval(() => {
+        if (document.hidden || !state.inView || state.paused) return;
         const lbModal = document.getElementById("lightbox-modal");
         const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
-        if (state.paused || lbOpen) return;
+        if (lbOpen) return;
         goAutoCarouselSlide(milestoneNum, state.idx + 1, false);
       }, 4000);
     }
 
     function initAutoCarousels() {
+      const carouselObserver = typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              const num = entry.target.dataset.autoCarousel;
+              const st = autoCarouselState[num];
+              if (st) st.inView = entry.isIntersecting;
+            });
+          }, { threshold: 0.1 })
+        : null;
+
       document.querySelectorAll("[data-auto-carousel]").forEach(el => {
         const num = el.dataset.autoCarousel;
         const state = autoCarouselState[num];
         if (!state) return;
+
+        if (carouselObserver) {
+          state.inView = false;
+          carouselObserver.observe(el);
+        } else {
+          state.inView = true;
+        }
 
         el.addEventListener("pointerenter", (e) => {
           if (e.pointerType === "mouse") state.paused = true;
@@ -1830,7 +1841,7 @@
                       width="1280"
                       height="800"
                       draggable="false"
-                      loading="${idx < 2 ? 'eager' : 'lazy'}"
+                      loading="lazy"
                       decoding="async"
                       referrerpolicy="no-referrer"
                       data-stage="0"
@@ -1840,11 +1851,11 @@
                     />
                     <span
                       class="absolute top-3 left-3 px-2.5 py-1 rounded-full num-font text-[11px] font-bold"
-                      style="background-color:rgba(7,89,133,0.78);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+                      style="background-color:rgba(7,89,133,0.86);color:#FFFFFF;"
                     >${numLabel} / ${totalStr}</span>
                     <span
                       class="photo-zoom-badge absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center"
-                      style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+                      style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
                       aria-hidden="true"
                     >
                       <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -1917,7 +1928,7 @@
                     width="1280"
                     height="800"
                     draggable="false"
-                    loading="${idx === 0 ? 'eager' : 'lazy'}"
+                    loading="lazy"
                     decoding="async"
                     referrerpolicy="no-referrer"
                     data-stage="0"
@@ -1929,7 +1940,7 @@
                   <!-- Số thứ tự ảnh góc trên trái -->
                   <span
                     class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full num-font text-xs font-bold pointer-events-none"
-                    style="background-color:rgba(76,29,149,0.78);color:#FFFFFF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);"
+                    style="background-color:rgba(76,29,149,0.86);color:#FFFFFF;"
                   >${numLabel}</span>
 
                   <!-- Gợi ý nhẹ khi thẻ đang thu gọn -->
@@ -1941,7 +1952,7 @@
                   <!-- Thanh chú thích gọn đẹp ở góc dưới phải (tác giả + nút Phóng to) -->
                   <div
                     class="accordion-caption-bar absolute right-3 bottom-3 z-10 rounded-full pl-3.5 pr-1.5 py-1.5 border border-white/85 shadow-lg inline-flex items-center gap-2.5 max-w-[calc(100%-1.5rem)]"
-                    style="background-color:rgba(255,255,255,0.92);color:#1E293B;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);"
+                    style="background-color:rgba(255,255,255,0.95);color:#1E293B;"
                   >
                     ${hasCap ? `
                       <span class="text-[13.5px] font-semibold text-slate-700 whitespace-nowrap" style="color:#334155;">
@@ -2031,7 +2042,7 @@
     function buildFullBleedAutoCarousel(m) {
       const photos = m.photos || [];
       if (!photos.length) return "";
-      autoCarouselState[m.num] = { idx: 0, total: photos.length, timer: null, paused: false };
+      autoCarouselState[m.num] = { idx: 0, total: photos.length, timer: null, paused: false, inView: true };
       const firstCap = (photos[0].caption || "").trim();
 
       return `
@@ -2048,7 +2059,7 @@
             <div
               id="auto-carousel-track-${m.num}"
               class="flex w-full h-full"
-              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0); will-change: transform;"
+              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0);"
             >
               ${photos.map((p, idx) => {
                 const rawCap = (p.caption || "").trim();
@@ -2069,7 +2080,7 @@
                       width="1500"
                       height="1000"
                       draggable="false"
-                      loading="${idx === 0 ? 'eager' : 'lazy'}"
+                      loading="lazy"
                       decoding="async"
                       referrerpolicy="no-referrer"
                       data-stage="0"
@@ -2085,13 +2096,13 @@
             <!-- Chỉ số ảnh & biểu tượng phóng to gọn nhẹ -->
             <span
               id="auto-carousel-counter-${m.num}"
-              class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-slate-900/65 text-white num-font text-xs font-bold backdrop-blur-sm pointer-events-none"
-              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-slate-900/75 text-white num-font text-xs font-bold pointer-events-none"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
             >1 / ${photos.length}</span>
 
             <span
-              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center backdrop-blur-sm pointer-events-none"
-              style="background-color:rgba(15,23,42,0.68);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-slate-900/75 text-white flex items-center justify-center pointer-events-none"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
               aria-hidden="true"
             >
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -2102,8 +2113,8 @@
               type="button"
               onclick="event.stopPropagation(); stepAutoCarousel('${m.num}', -1)"
               aria-label="Ảnh trước"
-              class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white flex items-center justify-center transition cursor-pointer"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
@@ -2111,8 +2122,8 @@
               type="button"
               onclick="event.stopPropagation(); stepAutoCarousel('${m.num}', 1)"
               aria-label="Ảnh tiếp theo"
-              class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/55 hover:bg-slate-900/80 text-white flex items-center justify-center transition cursor-pointer backdrop-blur-sm"
-              style="background-color:rgba(15,23,42,0.58);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);"
+              class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/75 hover:bg-slate-900/90 text-white flex items-center justify-center transition cursor-pointer"
+              style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
             >
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
             </button>
@@ -2183,7 +2194,7 @@
                     <div class="num-font font-bold text-3xl sm:text-4xl lg:text-[2.65rem] leading-tight tracking-tight mt-1">
                       ${animatedNumHtml(1000109, 0, "", " TỶ ĐỒNG")}
                     </div>
-                    <div class="mt-2.5 inline-block rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 px-4 py-2 text-[13.5px] sm:text-[15.5px] leading-relaxed text-white" style="background-color:rgba(255,255,255,0.2);color:#FFFFFF;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);">
+                    <div class="mt-2.5 inline-block rounded-xl bg-white/20 border border-white/25 px-4 py-2 text-[13.5px] sm:text-[15.5px] leading-relaxed text-white" style="background-color:rgba(255,255,255,0.2);color:#FFFFFF;">
                       Vượt <strong>${animatedNumHtml(196609, 0, "", " tỷ đồng")}</strong> (tương đương ${animatedNumHtml(24.47, 2, "", "%")} dự toán Trung ương, tăng gần 25% so với 2025)
                     </div>
                   </div>
@@ -3772,7 +3783,6 @@
                 draggable="false"
                 loading="eager"
                 decoding="async"
-                fetchpriority="high"
                 referrerpolicy="no-referrer"
                 data-stage="0"
                 onerror="handleImgFallback(this, '${encodeURIComponent(photo.file || '')}', '${photo.id || ''}', false, '${encodeURIComponent(photo.altFile || '')}')"
@@ -4033,43 +4043,61 @@
       const progressBar = document.getElementById("scroll-progress");
 
       const revealEls = Array.from(document.querySelectorAll(".reveal"));
-      const headerEls = Array.from(document.querySelectorAll(".milestone-header"));
-      const bodyRevealEls = revealEls.filter(el => !el.classList.contains("milestone-header"));
-      const countEls = Array.from(document.querySelectorAll(".count-up"));
+      const pendingBody = revealEls.filter(el => !el.classList.contains("milestone-header"));
+      const pendingHeaders = Array.from(document.querySelectorAll(".milestone-header"));
+      const pendingCounts = Array.from(document.querySelectorAll(".count-up"));
+
+      function removeFromArray(arr, item) {
+        const idx = arr.indexOf(item);
+        if (idx !== -1) arr.splice(idx, 1);
+      }
 
       function applyViewportRange(visibleTop, visibleBottom) {
+        if (!pendingBody.length && !pendingHeaders.length && !pendingCounts.length) return;
         const pageScrollY = window.scrollY || window.pageYOffset || 0;
 
-        for (let i = 0; i < bodyRevealEls.length; i++) {
-          const el = bodyRevealEls[i];
-          if (el.classList.contains("is-visible")) continue;
+        for (let i = pendingBody.length - 1; i >= 0; i--) {
+          const el = pendingBody[i];
+          if (el.classList.contains("is-visible")) {
+            pendingBody.splice(i, 1);
+            continue;
+          }
           const rect = el.getBoundingClientRect();
           const elTop = rect.top + pageScrollY;
           const elBottom = elTop + rect.height;
           if (elTop <= visibleBottom + 100 && elBottom >= visibleTop - 100) {
             el.classList.add("is-visible");
+            pendingBody.splice(i, 1);
           }
         }
 
-        for (let i = 0; i < headerEls.length; i++) {
-          const el = headerEls[i];
-          if (el.classList.contains("is-visible")) continue;
+        for (let i = pendingHeaders.length - 1; i >= 0; i--) {
+          const el = pendingHeaders[i];
+          if (el.classList.contains("is-visible")) {
+            pendingHeaders.splice(i, 1);
+            continue;
+          }
           const rect = el.getBoundingClientRect();
           const elTop = rect.top + pageScrollY;
           const elBottom = elTop + rect.height;
           if (elTop <= visibleBottom - 20 && elBottom >= visibleTop + 10) {
             el.classList.add("is-visible");
+            pendingHeaders.splice(i, 1);
           }
         }
 
-        for (let i = 0; i < countEls.length; i++) {
-          const el = countEls[i];
-          if (el.dataset.counted === "1") continue;
+        for (let i = pendingCounts.length - 1; i >= 0; i--) {
+          const el = pendingCounts[i];
+          if (el.dataset.counted === "1") {
+            pendingCounts.splice(i, 1);
+            continue;
+          }
           const rect = el.getBoundingClientRect();
           const elTop = rect.top + pageScrollY;
           const elBottom = elTop + rect.height;
           if (elTop <= visibleBottom - 30 && elBottom >= visibleTop + 20) {
             triggerCountUp(el);
+            pendingCounts.splice(i, 1);
           }
         }
       }
@@ -4093,14 +4121,16 @@
       };
 
       function checkVisibleFallback() {
+        if (!pendingBody.length && !pendingHeaders.length && !pendingCounts.length) return;
         const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
         const fullHeightIframe = isFullHeightIframeMode();
 
         if (fullHeightIframe) {
           // Giữ an toàn: luôn mở các khối nội dung thường (không phải header) để tránh tàng hình trong iframe
-          for (let i = 0; i < bodyRevealEls.length; i++) {
-            bodyRevealEls[i].classList.add("is-visible");
+          for (let i = 0; i < pendingBody.length; i++) {
+            pendingBody[i].classList.add("is-visible");
           }
+          pendingBody.length = 0;
           // Với .milestone-header và .count-up: chỉ kích hoạt theo dải tọa độ thực từ trang cha
           if (latestParentPageInfo) {
             handleParentPageInfo(latestParentPageInfo);
@@ -4112,6 +4142,28 @@
 
         const scrollY = window.scrollY || window.pageYOffset || 0;
         applyViewportRange(scrollY, scrollY + viewH);
+      }
+
+      let lastFallbackCheck = 0;
+      let fallbackTrailingTimer = null;
+      function scheduleThrottledFallback() {
+        if (!pendingBody.length && !pendingHeaders.length && !pendingCounts.length) return;
+        const now = Date.now();
+        const elapsed = now - lastFallbackCheck;
+        if (elapsed >= 120) {
+          lastFallbackCheck = now;
+          if (fallbackTrailingTimer) {
+            clearTimeout(fallbackTrailingTimer);
+            fallbackTrailingTimer = null;
+          }
+          checkVisibleFallback();
+        } else if (!fallbackTrailingTimer) {
+          fallbackTrailingTimer = setTimeout(() => {
+            fallbackTrailingTimer = null;
+            lastFallbackCheck = Date.now();
+            checkVisibleFallback();
+          }, 120 - elapsed);
+        }
       }
 
       let scrollTicking = false;
@@ -4127,7 +4179,7 @@
           const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
           progressBar.style.width = `${pct}%`;
         }
-        checkVisibleFallback();
+        scheduleThrottledFallback();
       }
 
       window.addEventListener("scroll", () => {
@@ -4138,7 +4190,7 @@
       }, { passive: true });
 
       window.addEventListener("resize", () => {
-        checkVisibleFallback();
+        scheduleThrottledFallback();
         notifyIframeResize();
       }, { passive: true });
 
@@ -4146,9 +4198,14 @@
         registerParentPageInfoListener(handleParentPageInfo);
         // Kiểm tra nhẹ định kỳ trong full-height iframe phòng CMS không phát sự kiện scroll liên tục
         const parentPoll = setInterval(() => {
-          const hasPendingHeaders = headerEls.some(el => !el.classList.contains("is-visible"));
-          const hasPendingCounts = countEls.some(el => el.dataset.counted !== "1");
-          if (!hasPendingHeaders && !hasPendingCounts) {
+          if (document.hidden) return;
+          for (let i = pendingHeaders.length - 1; i >= 0; i--) {
+            if (pendingHeaders[i].classList.contains("is-visible")) pendingHeaders.splice(i, 1);
+          }
+          for (let i = pendingCounts.length - 1; i >= 0; i--) {
+            if (pendingCounts[i].dataset.counted === "1") pendingCounts.splice(i, 1);
+          }
+          if (!pendingHeaders.length && !pendingCounts.length) {
             clearInterval(parentPoll);
             return;
           }
@@ -4158,7 +4215,7 @@
               handleParentPageInfo(latestParentPageInfo);
             }
           }
-        }, 450);
+        }, 600);
       }
 
       if (typeof IntersectionObserver !== "undefined") {
@@ -4199,39 +4256,45 @@
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add("is-visible");
+              removeFromArray(pendingBody, entry.target);
               revealObs.unobserve(entry.target);
             }
           });
         }, { threshold: 0.04, rootMargin: "0px 0px 80px 0px" });
 
-        bodyRevealEls.forEach(el => revealObs.observe(el));
+        pendingBody.slice().forEach(el => revealObs.observe(el));
 
         const headerObs = new IntersectionObserver((entries) => {
           if (isFullHeightIframeMode()) return;
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add("is-visible");
+              removeFromArray(pendingHeaders, entry.target);
               headerObs.unobserve(entry.target);
             }
           });
         }, { threshold: 0.15, rootMargin: "0px 0px -20px 0px" });
 
-        headerEls.forEach(el => headerObs.observe(el));
+        pendingHeaders.slice().forEach(el => headerObs.observe(el));
 
         const countObs = new IntersectionObserver((entries) => {
           if (isFullHeightIframeMode()) return;
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               triggerCountUp(entry.target);
+              removeFromArray(pendingCounts, entry.target);
               countObs.unobserve(entry.target);
             }
           });
         }, { threshold: 0.25, rootMargin: "0px 0px -30px 0px" });
 
-        countEls.forEach(el => countObs.observe(el));
+        pendingCounts.slice().forEach(el => countObs.observe(el));
       } else {
         revealEls.forEach(el => el.classList.add("is-visible"));
-        countEls.forEach(el => triggerCountUp(el));
+        pendingBody.length = 0;
+        pendingHeaders.length = 0;
+        pendingCounts.forEach(el => triggerCountUp(el));
+        pendingCounts.length = 0;
       }
 
       // Quét lần đầu & sau khi tải xong để chống kẹt opacity: 0 trên iOS/iframe
