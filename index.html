@@ -71,20 +71,19 @@
 
     html {
       max-width: 100%;
-      overflow-x: hidden;
-      overflow-x: clip;
     }
 
     body {
       max-width: 100%;
-      overflow-x: clip;
+      min-height: 0;
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
       -webkit-text-size-adjust: 100%;
     }
 
-    @supports not (overflow-x: clip) {
+    @supports (overflow-x: clip) {
+      html,
       body {
-        overflow-x: hidden;
+        overflow-x: clip;
       }
     }
 
@@ -134,8 +133,8 @@
       user-select: none;
     }
 
-    /* Chuẩn hóa tâm biến đổi SVG trên Safari/WebKit */
-    svg * {
+    /* Chuẩn hóa tâm biến đổi CSS trên thẻ con SVG cho Safari (giữ nguyên trục tọa độ viewBox với thuộc tính transform SVG) */
+    svg *:not([transform]) {
       transform-box: fill-box;
     }
 
@@ -143,6 +142,14 @@
     .backdrop-blur-md {
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
+    }
+
+    /* Tiền tố -webkit-sticky cho cột info trên Safari macOS/iOS */
+    @media (min-width: 1024px) {
+      .lg\:sticky {
+        position: -webkit-sticky;
+        position: sticky;
+      }
     }
 
     /* Khóa màu nền sáng chống Dark Mode tự đảo màu từ CMS/Safari */
@@ -153,6 +160,7 @@
       user-select: none;
     }
     #sapo,
+    main#milestones-root,
     footer {
       background-color: #FFFFFF;
       color: #1E293B;
@@ -174,6 +182,7 @@
     }
     .milestone-section .bg-white {
       background-color: #FFFFFF;
+      color: #1E293B;
     }
     figure {
       background-color: #FFFFFF;
@@ -575,6 +584,10 @@
       line-height: 1.85;
       color: #0F172A;
     }
+    .prose-verbatim .editorial-callout-box p + p,
+    .editorial-callout-box p + p {
+      margin-top: 0.9rem;
+    }
 
     /* Reveal on Scroll */
     .reveal {
@@ -756,12 +769,12 @@
       <!-- KHỐI TIÊU ĐỀ BÁO CHÍ CAO CẤP (SAFE ZONE 1024px–1920px) -->
       <div class="relative z-30 text-center px-3 pt-7 pb-44 sm:pt-10 sm:pb-56 md:pt-11 md:pb-64 lg:p-0 lg:absolute lg:left-[18%] lg:top-[7.5%] lg:w-[60%]">
         <h1 class="inline-flex flex-col items-center uppercase max-w-full">
-          <span class="inline-flex items-baseline justify-center gap-1.5 sm:gap-3 lg:gap-4 whitespace-nowrap">
-            <span class="hero-num-12 text-[3.1rem] sm:text-[5.5rem] md:text-[6.4rem] lg:text-[clamp(4.8rem,7.8vw,9rem)]">
+          <span class="inline-flex items-baseline justify-center gap-1.5 sm:gap-3 lg:gap-4 whitespace-nowrap max-w-full">
+            <span class="hero-num-12 text-[clamp(2.55rem,12.5vw,3.1rem)] sm:text-[5.5rem] md:text-[6.4rem] lg:text-[clamp(4.8rem,7.8vw,9rem)]">
               <span class="hero-num-12-back" aria-hidden="true">12</span>
               <span class="hero-num-12-front">12</span>
             </span>
-            <span class="hero-serif-title text-[1.5rem] sm:text-[3rem] md:text-[3.6rem] lg:text-[clamp(2.65rem,4.45vw,5.1rem)] leading-[1.12]">
+            <span class="hero-serif-title text-[clamp(1.22rem,6vw,1.5rem)] sm:text-[3rem] md:text-[3.6rem] lg:text-[clamp(2.65rem,4.45vw,5.1rem)] leading-[1.12]">
               DẤU ẤN NỔI BẬT
             </span>
           </span>
@@ -770,7 +783,7 @@
               <span class="w-8 md:w-11 lg:w-14 h-[2px] bg-gradient-to-r from-transparent via-[#D99A26] to-[#F59E0B]"></span>
               <span class="w-2 h-2 rotate-45 bg-[#D99A26]"></span>
             </span>
-            <span class="hero-red-subtitle block font-black text-[1.15rem] sm:text-[1.85rem] md:text-[2.2rem] lg:text-[clamp(1.65rem,2.75vw,3.15rem)] leading-[1.22] whitespace-nowrap">
+            <span class="hero-red-subtitle block font-black text-[clamp(0.95rem,4.7vw,1.15rem)] sm:text-[1.85rem] md:text-[2.2rem] lg:text-[clamp(1.65rem,2.75vw,3.15rem)] leading-[1.22] whitespace-nowrap">
               CỦA TPHCM NĂM 2026
             </span>
             <span class="hidden sm:inline-flex items-center gap-1.5" aria-hidden="true">
@@ -921,6 +934,7 @@
         img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
           '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="20" font-weight="600">TPHCM 2026 · Ảnh: HOÀNG TRIỀU</text></svg>'
         );
+        notifyIframeResize();
       }
     }
 
@@ -1059,6 +1073,7 @@
           { target: 731, decimals: 0, prefix: "", suffix: "", label: "Hài cốt liệt sĩ được truy điệu và an táng tại Nghĩa trang Liệt sĩ Thành phố" },
           { target: 7104, decimals: 0, prefix: "", suffix: "", label: "Mẫu sinh phẩm phục vụ giám định ADN được lấy tại 18/18 nghĩa trang liệt sĩ" }
         ],
+        highlightIdxs: [2],
         paragraphs: [
           "Chiến dịch 500 ngày đêm tìm kiếm, quy tập và xác định danh tính hài cốt liệt sĩ, đặc biệt là công tác tìm kiếm tại Công viên Lê Thị Riêng được tiến hành thận trọng, kết hợp nghiên cứu hồ sơ, tư liệu lịch sử với ứng dụng khoa học công nghệ, trở thành dấu ấn lịch sử và nhân văn sâu sắc của TPHCM năm 2026.",
           "Đến ngày 3-12, thành phố đã quy tập được 1.194 hài cốt liệt sĩ, trong đó 384 hài cốt có di vật. Ngày 14-10, thành phố tổ chức trọng thể lễ truy điệu và an táng đợt đầu đối với 731 hài cốt liệt sĩ tại Nghĩa trang Liệt sĩ Thành phố.",
@@ -1224,6 +1239,7 @@
           { target: 3923, decimals: 0, prefix: "", suffix: "", label: "Khu dân cư triển khai mô hình tự quản" },
           { target: 936, decimals: 0, prefix: "", suffix: "", label: "Tổ giám sát môi trường tại địa bàn" }
         ],
+        highlightIdxs: [1, 2],
         paragraphs: [
           "Năm 2026, phong trào “Toàn dân chung tay bảo vệ môi trường, vì một TPHCM xanh - sạch - đẹp giai đoạn 2026-2030” được triển khai đồng loạt tại 168 phường, xã, đặc khu, gắn với mục tiêu trồng một triệu cây xanh trong nhiệm kỳ 2025-2030. MTTQ thành phố và các tổ chức chính trị - xã hội vận động cơ sở tôn giáo, trường học, doanh nghiệp và người dân cùng tham gia, đưa phong trào thành công trình, phần việc cụ thể ở từng khu dân cư.",
           "Theo báo cáo của Ủy ban MTTQ Việt Nam TPHCM, đến ngày 27-11 đã trồng 480.913 cây xanh; xây dựng 359 Vườn cây Đại đoàn kết, hoàn thành 540 công trình xanh và hơn 3.000 công trình “Thành phố muôn sắc hoa”; hình thành 88 tuyến đường xanh, đường hoa và 35 công viên Đại đoàn kết.",
@@ -1375,9 +1391,10 @@
       return s;
     }
 
-    function buildEditorialCalloutBox(text, m) {
+    function buildEditorialCalloutBox(textOrList, m) {
       const tintBg = (m && m.tintBg) ? m.tintBg : "#F8FAFC";
       const accent = (m && m.accent) ? m.accent : "#0F172A";
+      const items = Array.isArray(textOrList) ? textOrList : [textOrList];
       return `
         <div
           class="editorial-callout-box p-5 sm:p-6"
@@ -1387,7 +1404,7 @@
             <span class="w-2 h-2 rotate-45 rounded-[1.5px] shrink-0" style="background-color:${accent};"></span>
             <span class="w-10 h-[2px] rounded-full opacity-55" style="background-color:${accent};"></span>
           </div>
-          <p style="position:relative; z-index:1; color:#0F172A; font-style:normal; font-weight:500;">${keepViPhrases(text)}</p>
+          ${items.map(t => `<p style="position:relative; z-index:1; color:#0F172A; font-style:normal; font-weight:500;">${keepViPhrases(t)}</p>`).join("")}
         </div>
       `;
     }
@@ -1395,13 +1412,24 @@
     function formatVerbatimParagraphs(paragraphs, isTwoCol = false, m = null) {
       const list = Array.isArray(paragraphs) ? paragraphs : [];
       const highlightSet = new Set(Array.isArray(m && m.highlightIdxs) ? m.highlightIdxs : []);
+      const chunks = [];
+
+      for (let idx = 0; idx < list.length; idx++) {
+        if (highlightSet.has(idx)) {
+          const group = [list[idx]];
+          while (idx + 1 < list.length && highlightSet.has(idx + 1)) {
+            idx++;
+            group.push(list[idx]);
+          }
+          chunks.push(buildEditorialCalloutBox(group, m));
+        } else {
+          chunks.push(`<p>${keepViPhrases(list[idx])}</p>`);
+        }
+      }
 
       return `
         <div class="prose-verbatim">
-          ${list.map((p, idx) => highlightSet.has(idx)
-            ? buildEditorialCalloutBox(p, m)
-            : `<p>${keepViPhrases(p)}</p>`
-          ).join("")}
+          ${chunks.join("")}
         </div>
       `;
     }
@@ -1675,11 +1703,11 @@
           class="reveal bg-white rounded-3xl border border-orange-200/90 shadow-md p-3.5 sm:p-5 mt-7 select-none"
           style="background-color:#FFFFFF;-webkit-user-select:none;user-select:none;"
         >
-          <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100" style="background-color:#F1F5F9;">
+          <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100" style="background-color:#F1F5F9;touch-action:pan-y;">
             <div
               id="auto-carousel-track-${m.num}"
               class="flex w-full h-full"
-              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0);"
+              style="-webkit-transition: -webkit-transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0);"
             >
               ${photos.map((p, idx) => {
                 const safeCap = escapeHtmlAttr(p.caption || "");
@@ -1868,6 +1896,15 @@
 
         let touchStartX = 0;
         let touchStartY = 0;
+        state.suppressClickUntil = 0;
+
+        el.addEventListener("click", (e) => {
+          if (Date.now() < state.suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
         el.addEventListener("touchstart", (e) => {
           if (!e.touches || !e.touches.length) return;
           touchStartX = e.touches[0].clientX;
@@ -1878,12 +1915,38 @@
           const dx = e.changedTouches[0].clientX - touchStartX;
           const dy = e.changedTouches[0].clientY - touchStartY;
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            state.suppressClickUntil = Date.now() + 400;
             stepAutoCarousel(num, dx < 0 ? 1 : -1);
           }
         }, { passive: true });
 
         startAutoCarouselTimer(num);
       });
+
+      const syncCarouselsLayout = () => {
+        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const fullHeightIframe = isFullHeightIframeMode();
+        document.querySelectorAll("[data-auto-carousel]").forEach(el => {
+          const num = el.dataset.autoCarousel;
+          const state = autoCarouselState[num];
+          const track = document.getElementById(`auto-carousel-track-${num}`);
+          if (!state || !track) return;
+          const tx = `translate3d(-${state.idx * 100}%, 0, 0)`;
+          track.style.webkitTransform = tx;
+          track.style.transform = tx;
+          if (fullHeightIframe) {
+            state.inView = true;
+          } else {
+            const rect = el.getBoundingClientRect();
+            if (rect.height > 0 && rect.top < viewH && rect.bottom > 0) {
+              state.inView = true;
+            }
+          }
+        });
+      };
+
+      window.addEventListener("load", syncCarouselsLayout, { passive: true });
+      window.addEventListener("resize", syncCarouselsLayout, { passive: true });
     }
 
     // DẢI PHIM CUỘN NGANG (Horizontal Snap Filmstrip - Dấu ấn 06)
@@ -1929,7 +1992,7 @@
               const numLabel = String(idx + 1).padStart(2, "0");
               return `
                 <figure
-                  class="photo-card w-[82%] sm:w-[62%] lg:w-[46%] shrink-0 snap-start min-w-0 bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-md flex flex-col"
+                  class="w-[82%] sm:w-[62%] lg:w-[46%] shrink-0 snap-start min-w-0 bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-md flex flex-col"
                   style="background-color:#FFFFFF;"
                 >
                   <button
@@ -1958,7 +2021,7 @@
                       style="background-color:rgba(7,89,133,0.86);color:#FFFFFF;"
                     >${numLabel} / ${totalStr}</span>
                     <span
-                      class="photo-zoom-badge absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center"
+                      class="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center"
                       style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
                       aria-hidden="true"
                     >
@@ -2059,7 +2122,7 @@
                     style="background-color:rgba(255,255,255,0.95);color:#1E293B;"
                   >
                     ${hasCap ? `
-                      <span class="text-[13.5px] font-semibold text-slate-700 whitespace-nowrap" style="color:#334155;">
+                      <span class="text-[13.5px] font-semibold text-slate-700 truncate min-w-0" style="color:#334155;">
                         ${rawCap}
                       </span>
                     ` : ""}
@@ -2158,12 +2221,12 @@
         >
           <div
             class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-white"
-            style="background-color:#FFFFFF;"
+            style="background-color:#FFFFFF;touch-action:pan-y;"
           >
             <div
               id="auto-carousel-track-${m.num}"
               class="flex w-full h-full"
-              style="transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0);"
+              style="-webkit-transition: -webkit-transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); -webkit-transform: translate3d(0%, 0, 0); transform: translate3d(0%, 0, 0);"
             >
               ${photos.map((p, idx) => {
                 const rawCap = (p.caption || "").trim();
@@ -3493,24 +3556,6 @@
         </div>
       ` : "";
 
-      const techBlock = m.techDomains ? `
-        <div class="mt-5 pt-4 border-t border-purple-100">
-          <div class="text-center text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider mb-3" style="color:${m.accentDark};">
-            7 lĩnh vực công nghệ ưu tiên phát triển
-          </div>
-          <div class="flex flex-wrap justify-center gap-2">
-            ${m.techDomains.map(d => `
-              <span class="px-3.5 py-1.5 rounded-full text-[13.5px] sm:text-[14.5px] font-bold bg-white border shadow-sm" style="color:${m.accentDark}; border-color:${m.accent}40;">
-                ${d}
-              </span>
-            `).join("")}
-          </div>
-          <div class="mt-3.5 rounded-xl p-3.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed" style="background:${m.tintBg}; color:${m.accentDark};">
-            Chủ trương chuyển đổi công năng <strong>Trung tâm Hành chính tỉnh Bình Dương trước đây</strong> thành <strong>Trung tâm Khoa học Công nghệ</strong>.
-          </div>
-        </div>
-      ` : "";
-
       // DẤU ẤN 06: Văn bản 1 cột chuẩn đọc (max-w-4xl) + Khối 7 công trình hạ tầng chiến lược full-width tách riêng + Dải phim cuộn ngang 5 ảnh
       if (isTopBottom06) {
         return `
@@ -3549,7 +3594,7 @@
         `;
       }
 
-      // DẤU ẤN 02, 07 (Đảo chiều: Trái Chữ 7 cột | Phải Ảnh + KPI (02) hoặc Infographic SVG (07) 5 cột, căn bằng đáy items-stretch)
+      // DẤU ẤN 02, 07 (Đảo chiều: Trái Chữ 7 cột | Phải Ảnh + KPI (02) hoặc Infographic SVG (07) 5 cột, căn đầu cột + trượt sticky)
       const isReversed = (m.num === "02" || m.num === "07");
       const showLeadPhoto = Boolean(leadPhoto && m.num !== "07");
       const isFullBleedSub02 = (m.num === "02" && subPhotos.length > 0);
@@ -3578,7 +3623,6 @@
                     </div>
                   `).join("")}
                 </div>
-                ${techBlock}
               </div>
             ` : "")}
           </div>
