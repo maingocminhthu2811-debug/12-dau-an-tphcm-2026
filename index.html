@@ -522,14 +522,13 @@
       position: relative;
       display: block;
       width: 100%;
-      border-radius: 4px 24px 4px 24px;
+      border-radius: 6px 24px 6px 24px;
       border-style: solid;
       border-width: 1px;
       font-style: normal;
-      font-weight: 500;
+      font-weight: 600;
       font-size: 18px;
       line-height: 1.85;
-      color: #0F172A;
       text-wrap: pretty;
       overflow-wrap: anywhere;
       word-break: break-word;
@@ -543,11 +542,11 @@
       position: absolute;
       top: -1px;
       left: -1px;
-      width: 26px;
-      height: 26px;
-      border-top: 3px solid var(--box-accent, #0F172A);
-      border-left: 3px solid var(--box-accent, #0F172A);
-      border-top-left-radius: 4px;
+      width: 22px;
+      height: 22px;
+      border-top: 2.5px solid var(--box-accent, #0F172A);
+      border-left: 2.5px solid var(--box-accent, #0F172A);
+      border-top-left-radius: 6px;
       pointer-events: none;
     }
     .editorial-callout-box::after {
@@ -555,11 +554,11 @@
       position: absolute;
       bottom: -1px;
       right: -1px;
-      width: 26px;
-      height: 26px;
-      border-bottom: 3px solid var(--box-accent, #0F172A);
-      border-right: 3px solid var(--box-accent, #0F172A);
-      border-bottom-right-radius: 4px;
+      width: 22px;
+      height: 22px;
+      border-bottom: 2.5px solid var(--box-accent, #0F172A);
+      border-right: 2.5px solid var(--box-accent, #0F172A);
+      border-bottom-right-radius: 6px;
       pointer-events: none;
     }
     @media (min-width: 1024px) {
@@ -579,10 +578,10 @@
       z-index: 1;
       margin: 0;
       font-style: normal;
-      font-weight: 500;
+      font-weight: 600;
       font-size: inherit;
       line-height: 1.85;
-      color: #0F172A;
+      color: inherit;
     }
     .prose-verbatim .editorial-callout-box p + p,
     .editorial-callout-box p + p {
@@ -1394,17 +1393,18 @@
     function buildEditorialCalloutBox(textOrList, m) {
       const tintBg = (m && m.tintBg) ? m.tintBg : "#F8FAFC";
       const accent = (m && m.accent) ? m.accent : "#0F172A";
+      const accentDark = (m && m.accentDark) ? m.accentDark : accent;
       const items = Array.isArray(textOrList) ? textOrList : [textOrList];
       return `
         <div
           class="editorial-callout-box p-5 sm:p-6"
-          style="--box-accent:${accent}; background-color:${tintBg}; background:linear-gradient(150deg, #FFFFFF 0%, ${tintBg} 100%); border-color:${accent}33; box-shadow:0 10px 26px -14px ${accent}44; color:#0F172A;"
+          style="--box-accent:${accent}; background-color:${tintBg}; background:linear-gradient(135deg, ${tintBg} 0%, ${accent}24 100%); border-color:${accent}4D; box-shadow:0 12px 28px -14px ${accent}55, inset 0 1px 0 rgba(255,255,255,0.85); color:${accentDark};"
         >
           <div class="relative z-[1] flex items-center gap-2 mb-2.5 pointer-events-none select-none" aria-hidden="true">
             <span class="w-2 h-2 rotate-45 rounded-[1.5px] shrink-0" style="background-color:${accent};"></span>
-            <span class="w-10 h-[2px] rounded-full opacity-55" style="background-color:${accent};"></span>
+            <span class="w-12 h-[2.5px] rounded-full opacity-80" style="background-color:${accent};"></span>
           </div>
-          ${items.map(t => `<p style="position:relative; z-index:1; color:#0F172A; font-style:normal; font-weight:500;">${keepViPhrases(t)}</p>`).join("")}
+          ${items.map(t => `<p style="position:relative; z-index:1; color:${accentDark}; font-style:normal; font-weight:600;">${keepViPhrases(t)}</p>`).join("")}
         </div>
       `;
     }
