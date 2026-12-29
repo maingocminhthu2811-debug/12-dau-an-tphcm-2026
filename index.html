@@ -165,7 +165,7 @@
     }
     .milestone-section {
       color: #1E293B;
-      contain: layout style;
+      contain: style;
     }
     @supports (overflow-x: clip) {
       .milestone-section {
@@ -506,6 +506,74 @@
     }
     .prose-verbatim p:last-child {
       margin-bottom: 0;
+    }
+
+    /* Box điểm nhấn báo chí kiểu khung kiến trúc bất đối xứng (Editorial Asymmetric Frame) */
+    .editorial-callout-box {
+      position: relative;
+      display: block;
+      width: 100%;
+      border-radius: 4px 24px 4px 24px;
+      border-style: solid;
+      border-width: 1px;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 1.85;
+      color: #0F172A;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
+      page-break-inside: avoid;
+      margin: 1.35rem 0;
+    }
+    .editorial-callout-box::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      width: 26px;
+      height: 26px;
+      border-top: 3px solid var(--box-accent, #0F172A);
+      border-left: 3px solid var(--box-accent, #0F172A);
+      border-top-left-radius: 4px;
+      pointer-events: none;
+    }
+    .editorial-callout-box::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 26px;
+      height: 26px;
+      border-bottom: 3px solid var(--box-accent, #0F172A);
+      border-right: 3px solid var(--box-accent, #0F172A);
+      border-bottom-right-radius: 4px;
+      pointer-events: none;
+    }
+    @media (min-width: 1024px) {
+      .editorial-callout-box {
+        font-size: 19px;
+      }
+    }
+    .prose-verbatim > .editorial-callout-box:first-child {
+      margin-top: 0;
+    }
+    .prose-verbatim > .editorial-callout-box:last-child {
+      margin-bottom: 0;
+    }
+    .prose-verbatim .editorial-callout-box p,
+    .editorial-callout-box p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-style: normal;
+      font-weight: 500;
+      font-size: inherit;
+      line-height: 1.85;
+      color: #0F172A;
     }
 
     /* Reveal on Scroll */
@@ -903,6 +971,7 @@
         titleMain: "Nửa thế kỷ Thành phố mang tên Bác",
         titleSub: "Tiếp nối giá trị, khơi dậy khát vọng phát triển",
         hideKpiTitle: true,
+        highlightIdxs: [2],
         kpis: [],
         paragraphs: [
           "Ngày 2-7-2026 đánh dấu tròn 50 năm kể từ khi Quốc hội khóa VI quyết định chính thức đặt tên Thành phố Sài Gòn – Gia Định là TPHCM. Đây là dấu mốc lịch sử đặc biệt, khẳng định niềm tự hào, trách nhiệm và khát vọng vươn lên của Thành phố mang tên Bác trong kỷ nguyên mới.",
@@ -928,6 +997,7 @@
         bgGradient: "linear-gradient(180deg, #F0F6FF 0%, #FFFFFF 100%)",
         titleMain: "Đột phá thể chế",
         titleSub: "Mở đường phát triển Thành phố trong kỷ nguyên mới",
+        highlightIdxs: [2],
         kpiTitle: "LUẬT PHÁT TRIỂN ĐÔ THỊ",
         kpis: [
           { target: 7, decimals: 0, prefix: "", suffix: "", label: "nhóm chính sách đặc thù" },
@@ -956,8 +1026,10 @@
         bgGradient: "linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 100%)",
         titleMain: "Kinh tế tăng trưởng trên 10%, thu ngân sách vượt mốc 1 triệu tỷ đồng và hoàn thành giải ngân kế hoạch vốn đầu tư công",
         titleSub: "Khẳng định vai trò đầu tàu và động lực tăng trưởng của cả nước",
+        highlightIdxs: [1],
         paragraphs: [
-          "Năm 2026, trong bối cảnh kinh tế thế giới còn nhiều biến động, TPHCM tiếp tục khẳng định vai trò đầu tàu kinh tế của cả nước. Tốc độ tăng trưởng GRDP ước đạt 10,12% và thu ngân sách nhà nước trên địa bàn ước đạt 1.000.109 tỷ đồng, vượt 196.609 tỷ đồng, tương đương 24,47% so với dự toán Trung ương giao và tăng gần 25% so với năm 2025. Bình quân mỗi ngày, thành phố đóng góp khoảng 2.740 tỷ đồng vào tổng thu ngân sách nhà nước.",
+          "Năm 2026, trong bối cảnh kinh tế thế giới còn nhiều biến động, TPHCM tiếp tục khẳng định vai trò đầu tàu kinh tế của cả nước. Tốc độ tăng trưởng GRDP ước đạt 10,12% và thu ngân sách nhà nước trên địa bàn ước đạt 1.000.109 tỷ đồng, vượt 196.609 tỷ đồng, tương đương 24,47% so với dự toán Trung ương giao và tăng gần 25% so với năm 2025.",
+          "Bình quân mỗi ngày, thành phố đóng góp khoảng 2.740 tỷ đồng vào tổng thu ngân sách nhà nước.",
           "Thành phố cũng tập trung đẩy nhanh giải ngân kế hoạch vốn đầu tư công gần 148.000 tỷ đồng, tháo gỡ những điểm nghẽn về hạ tầng, tạo thêm động lực phát triển.",
           "Tăng trưởng kinh tế hai con số, thu ngân sách vượt mốc một triệu tỷ đồng và sự bứt phá của ngành du lịch cho thấy sức bật của nền kinh tế thành phố trong không gian phát triển mới, tiếp tục khẳng định vai trò đầu tàu kinh tế, tạo thêm nguồn lực đầu tư hạ tầng, chăm lo an sinh xã hội và nâng cao chất lượng sống của người dân."
         ],
@@ -1013,6 +1085,7 @@
         bgGradient: "linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%)",
         titleMain: "Quy hoạch TPHCM tầm nhìn 100 năm",
         titleSub: "Định hình siêu đô thị đa cực, đa trung tâm",
+        highlightIdxs: [2],
         paragraphs: [
           "Việc công bố Quy hoạch tổng thể TPHCM thời kỳ 2025 - 2050, tầm nhìn 100 năm đánh dấu bước chuyển quan trọng về tư duy quy hoạch, quản trị đô thị và tổ chức không gian phát triển sau hợp nhất.",
           "Với diện tích 6.772,59 km², dân số dự báo đến năm 2050 hơn 27 triệu người, thành phố được định hình theo mô hình siêu đô thị đa cực, đa trung tâm với 5 cực động lực, 5 hệ liên kết chiến lược, 5 trung tâm vệ tinh và 10 vùng quản trị phát triển.",
@@ -1036,6 +1109,7 @@
         bgGradient: "linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%)",
         titleMain: "Đột phá hạ tầng chiến lược",
         titleSub: "Kết nối liên vùng, mở rộng không gian phát triển hướng biển",
+        highlightIdxs: [2],
         kpis: [],
         infraProjects: [
           { tag: "Hướng biển", name: "Đường vượt biển Cần Giờ - Vũng Tàu" },
@@ -1072,6 +1146,7 @@
         bgGradient: "linear-gradient(180deg, #F5F3FF 0%, #FFFFFF 100%)",
         titleMain: "Kiến tạo hệ sinh thái Khoa học Công nghệ và Đổi mới sáng tạo",
         titleSub: "Hình thành không gian phát triển công nghệ mới",
+        highlightIdxs: [3],
         kpis: [
           { target: 11, decimals: 0, prefix: "", suffix: " vị trí", label: "Mạng lưới khu công nghệ số tập trung trọng điểm" },
           { target: 1231.5, decimals: 1, prefix: "Khoảng ", suffix: " ha", label: "Tổng diện tích mạng lưới các khu công nghệ số tập trung" }
@@ -1109,9 +1184,11 @@
         bgGradient: "linear-gradient(180deg, #FFF1F2 0%, #FFFFFF 100%)",
         titleMain: "Nâng cao chất lượng sống",
         titleSub: "Kết nối người dân được thụ hưởng thành quả phát triển của Thành phố",
+        highlightIdxs: [2, 6],
         paragraphs: [
           "Năm 2026, TPHCM ghi dấu những nỗ lực mạnh mẽ trong nâng cao chất lượng sống của người dân thông qua hàng loạt chính sách chăm lo thiết thực như miễn học phí, miễn phí sách giáo khoa, khám sức khỏe miễn phí, miễn phí xe buýt. Qua đó, từng bước giảm gánh nặng chi tiêu của các gia đình và mở rộng khả năng tiếp cận các dịch vụ thiết yếu.",
-          "Trong lĩnh vực giáo dục, chiến dịch thi đua 150 ngày đêm đã hoàn thành 1.027 phòng học mới, vượt chỉ tiêu đề ra. Trong lĩnh vực y tế, đến ngày 30-11, hơn 10,5 triệu người dân được ghi nhận khám sức khỏe. Thành phố từng bước tổ chức lại hệ thống y tế theo hướng đa tầng, đa cực, đa trung tâm, đưa dịch vụ chăm sóc sức khỏe đến gần người dân hơn, nhất là tại các địa bàn xa trung tâm và biển đảo.",
+          "Trong lĩnh vực giáo dục, chiến dịch thi đua 150 ngày đêm đã hoàn thành 1.027 phòng học mới, vượt chỉ tiêu đề ra. Trong lĩnh vực y tế, đến ngày 30-11, hơn 10,5 triệu người dân được ghi nhận khám sức khỏe.",
+          "Thành phố từng bước tổ chức lại hệ thống y tế theo hướng đa tầng, đa cực, đa trung tâm, đưa dịch vụ chăm sóc sức khỏe đến gần người dân hơn, nhất là tại các địa bàn xa trung tâm và biển đảo.",
           "Chính sách miễn phí xe buýt không chỉ góp phần giảm chi phí đi lại mà còn khuyến khích sử dụng phương tiện giao thông công cộng, hướng đến giảm ùn tắc giao thông, ô nhiễm môi trường và xây dựng lối sống xanh.",
           "Cùng với các chính sách chăm lo an sinh xã hội, thành phố huy động sức mạnh đại đoàn kết toàn dân, triển khai phong trào xây dựng môi trường sống xanh – sạch – đẹp tại 168 phường, xã, đặc khu.",
           "Đến ngày 27-11, thành phố đã trồng 480.913 cây xanh, xây dựng 359 vườn cây Đại đoàn kết, hình thành 88 tuyến đường xanh, đường hoa và 35 công viên Đại đoàn kết, tăng thêm hơn một triệu mét vuông diện tích phủ xanh. Những kết quả này góp phần cải thiện môi trường sống, mở rộng không gian sinh hoạt cộng đồng và nâng cao ý thức, trách nhiệm của người dân trong bảo vệ môi trường.",
@@ -1175,6 +1252,7 @@
         bgGradient: "linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%)",
         titleMain: "TPHCM gìn giữ môi trường an ninh, an toàn",
         titleSub: "Vì cuộc sống bình yên, hạnh phúc của Nhân dân",
+        highlightIdxs: [1, 5],
         kpis: [
           { target: 19.62, decimals: 2, prefix: "↓ ", suffix: "%", label: "Số người nghiện và người sử dụng trái phép chất ma túy so với cuối năm 2025" },
           { target: 6936, decimals: 0, prefix: "", suffix: " vụ", label: "Khám phá, xử lý tội phạm ma túy" },
@@ -1189,7 +1267,8 @@
           "Thành phố triển khai Nghị quyết 02-NQ/TU của Thành ủy, công tác phòng, chống ma túy chuyển mạnh từ tư duy quản lý theo vụ việc sang quản lý, chuyển hóa địa bàn, lấy cơ sở làm trung tâm; kết hợp chặt chẽ giữa giảm cung, giảm cầu và giảm tác hại của ma túy.",
           "Tính đến ngày 14-11, số người nghiện và người sử dụng trái phép chất ma túy giảm 19,62% so với cuối năm 2025. Trong 11 tháng đầu năm, khám phá, xử lý 6.936 vụ, khởi tố 16.304 bị can, thu giữ hơn 785 kg ma túy các loại.",
           "Thành phố tạo bước đột phá về chuyển đổi số thông qua triển khai thử nghiệm Hệ thống giám sát, chỉ đạo, điều hành đến 168/168 xã, phường, đặc khu. Thành phố cũng triển khai mô hình 46 điểm không gian tuyên truyền, giáo dục cộng đồng, trong đó 11 điểm đã vận hành, 35 điểm đang xây dựng. Việc này góp phần từng bước hiện thực hóa mục tiêu xây dựng thành phố không ma túy vào năm 2030.",
-          "Điểm nhấn nổi bật là công tác làm sạch không gian mạng, đấu tranh, xử lý các hành vi vi phạm pháp luật, phát tán thông tin sai sự thật, nội dung cổ xúy bạo lực, góp phần phòng ngừa tội phạm, bảo vệ các giá trị văn hóa, đạo đức xã hội, xây dựng môi trường số an toàn, lành mạnh. Cùng đó, triển khai đồng bộ các giải pháp bảo đảm trật tự, an toàn giao thông, phòng cháy, chữa cháy và cứu nạn, cứu hộ; đẩy mạnh ứng dụng khoa học, công nghệ, chuyển đổi số, nâng cao hiệu quả quản trị xã hội và chất lượng phục vụ Nhân dân.",
+          "Điểm nhấn nổi bật là công tác làm sạch không gian mạng, đấu tranh, xử lý các hành vi vi phạm pháp luật, phát tán thông tin sai sự thật, nội dung cổ xúy bạo lực, góp phần phòng ngừa tội phạm, bảo vệ các giá trị văn hóa, đạo đức xã hội, xây dựng môi trường số an toàn, lành mạnh.",
+          "Cùng đó, triển khai đồng bộ các giải pháp bảo đảm trật tự, an toàn giao thông, phòng cháy, chữa cháy và cứu nạn, cứu hộ; đẩy mạnh ứng dụng khoa học, công nghệ, chuyển đổi số, nâng cao hiệu quả quản trị xã hội và chất lượng phục vụ Nhân dân.",
           "Những nỗ lực của thành phố trong năm qua đã góp phần giữ vững an ninh, trật tự, tạo nền tảng cho phát triển bền vững, xây dựng TPHCM văn minh, hiện đại, nghĩa tình; lấy sự bình yên, hạnh phúc của Nhân dân làm thước đo hiệu quả thành phố trong thời kỳ mới."
         ],
         photos: [
@@ -1211,6 +1290,7 @@
         bgGradient: "linear-gradient(180deg, #FEFCE8 0%, #FFFFFF 100%)",
         titleMain: "Thể thao Thành phố",
         titleSub: "Trở lại ngôi đầu tại Đại hội Thể thao toàn quốc lần thứ X sau 24 năm",
+        highlightIdxs: [2],
         kpis: [
           { target: 197, decimals: 0, prefix: "", suffix: " huy chương vàng", label: "Đoàn thể thao Thành phố trở lại ngôi nhất toàn đoàn sau 24 năm" },
           { target: 12343, decimals: 0, prefix: "> ", suffix: " lượt", label: "Thành viên các đoàn thể thao tham dự Đại hội" },
@@ -1243,6 +1323,7 @@
         bgGradient: "linear-gradient(180deg, #FDF4FF 0%, #FFFFFF 100%)",
         titleMain: "Du lịch Thành phố bứt phá, mở rộng không gian du lịch đô thị, biển đảo, nâng tầm điểm đến quốc tế",
         titleSub: "Đối ngoại địa phương kết nối nguồn lực quốc tế phục vụ phát triển",
+        highlightIdxs: [1, 5],
         paragraphs: [
           "Du lịch trở thành điểm sáng của nền kinh tế thành phố với tổng thu ước đạt 365.000 tỷ đồng, tăng 31,3% so với năm 2025, vượt 10,6% kế hoạch. Thành phố lần đầu được vinh danh là “Điểm đến thành phố hàng đầu thế giới” tại Giải thưởng Du lịch thế giới năm 2026.",
           "Không gian phát triển sau hợp nhất mở ra những lợi thế mới, kết nối du lịch đô thị, thương mại, văn hóa - lịch sử với du lịch biển đảo, sinh thái, nghỉ dưỡng và chăm sóc sức khỏe, góp phần đa dạng hóa sản phẩm, nâng cao sức cạnh tranh và vị thế quốc tế của Thành phố.",
@@ -1294,10 +1375,33 @@
       return s;
     }
 
-    function formatVerbatimParagraphs(paragraphs, isTwoCol = false) {
+    function buildEditorialCalloutBox(text, m) {
+      const tintBg = (m && m.tintBg) ? m.tintBg : "#F8FAFC";
+      const accent = (m && m.accent) ? m.accent : "#0F172A";
       return `
-        <div class="prose-verbatim ${isTwoCol ? 'lg:columns-2 lg:gap-9' : ''}">
-          ${paragraphs.map(p => `<p>${keepViPhrases(p)}</p>`).join("")}
+        <div
+          class="editorial-callout-box p-5 sm:p-6"
+          style="--box-accent:${accent}; background-color:${tintBg}; background:linear-gradient(150deg, #FFFFFF 0%, ${tintBg} 100%); border-color:${accent}33; box-shadow:0 10px 26px -14px ${accent}44; color:#0F172A;"
+        >
+          <div class="relative z-[1] flex items-center gap-2 mb-2.5 pointer-events-none select-none" aria-hidden="true">
+            <span class="w-2 h-2 rotate-45 rounded-[1.5px] shrink-0" style="background-color:${accent};"></span>
+            <span class="w-10 h-[2px] rounded-full opacity-55" style="background-color:${accent};"></span>
+          </div>
+          <p style="position:relative; z-index:1; color:#0F172A; font-style:normal; font-weight:500;">${keepViPhrases(text)}</p>
+        </div>
+      `;
+    }
+
+    function formatVerbatimParagraphs(paragraphs, isTwoCol = false, m = null) {
+      const list = Array.isArray(paragraphs) ? paragraphs : [];
+      const highlightSet = new Set(Array.isArray(m && m.highlightIdxs) ? m.highlightIdxs : []);
+
+      return `
+        <div class="prose-verbatim">
+          ${list.map((p, idx) => highlightSet.has(idx)
+            ? buildEditorialCalloutBox(p, m)
+            : `<p>${keepViPhrases(p)}</p>`
+          ).join("")}
         </div>
       `;
     }
@@ -2330,7 +2434,7 @@
         ];
 
         return `
-          <div class="bg-white rounded-3xl border-2 border-[#A7F3D0] shadow-lg overflow-hidden p-5 sm:p-6 flex flex-col justify-between h-full">
+          <div class="bg-white rounded-3xl border-2 border-[#A7F3D0] shadow-lg overflow-hidden p-5 sm:p-6">
             <div>
               <!-- Hàng 2 Thẻ Diện Tích & Dân Số -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
@@ -2405,7 +2509,7 @@
       // DẤU ẤN 04: HÀNH TRÌNH TRI ÂN – CHIẾN DỊCH 500 NGÀY ĐÊM (DUOTONE LINE-ART, KHÔNG SKYLINE)
       if (m.num === "04") {
         return `
-          <div class="bg-white rounded-3xl border-2 border-[#FDE68A] shadow-lg overflow-hidden p-5 sm:p-6 flex flex-col justify-between h-full">
+          <div class="bg-white rounded-3xl border-2 border-[#FDE68A] shadow-lg overflow-hidden p-5 sm:p-6">
             <div>
               <!-- Banner Nâu Cam Tri Ân -->
               <div class="rounded-2xl p-4 sm:p-5 text-white shadow-md mb-5" style="background: linear-gradient(135deg, #D97706 0%, #B45309 55%, #92400E 100%);">
@@ -2490,7 +2594,7 @@
         ];
 
         return `
-          <div class="bg-white rounded-3xl border-2 border-[#DDD6FE] shadow-lg overflow-hidden p-5 sm:p-6 flex flex-col justify-between">
+          <div class="bg-white rounded-3xl border-2 border-[#DDD6FE] shadow-lg overflow-hidden p-5 sm:p-6">
             <div>
               <!-- Banner Tím Công Nghệ -->
               <div class="rounded-2xl p-4 sm:p-5 text-white shadow-md mb-4" style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 52%, #4338CA 100%);">
@@ -2807,12 +2911,12 @@
                 <span class="hidden sm:inline-block flex-1 h-[1px] bg-green-200"></span>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 ${items09.map(it => `
-                  <div class="rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] px-3 py-2.5 flex items-center gap-3">
+                  <div class="rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-3.5 flex flex-col items-center text-center gap-2">
                     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-11 h-11 shrink-0">${it.svg}</svg>
                     <div class="min-w-0">
-                      <div class="num-font font-bold text-base sm:text-[17px] lg:text-[14.5px] xl:text-[18px] text-[#15803D] leading-tight">${it.val}</div>
+                      <div class="num-font font-bold text-base sm:text-[17px] xl:text-[18px] text-[#15803D] leading-tight">${it.val}</div>
                       <div class="text-[13px] text-slate-700 leading-snug mt-0.5">${keepViPhrases(it.label)}</div>
                     </div>
                   </div>
@@ -3194,8 +3298,8 @@
       if (m.num === "10") {
         return `
           <div class="bg-white rounded-3xl border-2 border-[#99F6E4] shadow-lg p-5 sm:p-6 flex flex-col justify-between h-full">
-            <!-- 6 Khối chỉ số đồng bộ chia 3 hàng × 2 cột -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 6 Khối chỉ số đồng bộ chia 2 hàng × 3 cột trên desktop -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               <!-- Hàng 1 - Ô 1 -->
               <div class="rounded-2xl bg-[#F0FDFA] border border-[#CCFBF1] p-3.5 flex items-center gap-3">
                 <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 shrink-0">
@@ -3210,7 +3314,7 @@
                   <path d="M40 39.2L42.2 41.4L46.5 37" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
+                  <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(19.62, 2, "↓ ", "%")}
                   </div>
                   <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Số người nghiện và người sử dụng trái phép chất ma túy so với cuối năm 2025")}</div>
@@ -3232,7 +3336,7 @@
                   <path d="M43.8 42.3L49 47.5" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
+                  <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(6936, 0, "", " vụ")}
                   </div>
                   <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Khám phá, xử lý tội phạm ma túy")}</div>
@@ -3253,7 +3357,7 @@
                   <rect x="29" y="43.5" width="15" height="3.8" rx="1.2" fill="#99F6E4" stroke="#0F766E" stroke-width="1.5"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
+                  <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(16304, 0, "", "")}
                   </div>
                   <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Bị can bị khởi tố")}</div>
@@ -3275,7 +3379,7 @@
                   <circle cx="39" cy="38.8" r="1.1" fill="#0D9488"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
+                  <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(785, 0, "> ", " kg")}
                   </div>
                   <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Ma túy các loại bị thu giữ")}</div>
@@ -3302,7 +3406,7 @@
                   <circle cx="46.5" cy="33" r="1.6" fill="#0D9488"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
+                  <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(168, 0, "", "/168")}
                   </div>
                   <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Xã, phường, đặc khu triển khai hệ thống giám sát, chỉ đạo, điều hành số")}</div>
@@ -3325,7 +3429,7 @@
                   <path d="M7 46H39" stroke="#14B8A6" stroke-width="1.7" stroke-linecap="round"/>
                 </svg>
                 <div class="min-w-0">
-                  <div class="num-font font-bold text-lg sm:text-xl lg:text-[15.5px] xl:text-xl text-[#0D9488] leading-tight">
+                  <div class="num-font font-bold text-lg sm:text-xl text-[#0D9488] leading-tight">
                     ${animatedNumHtml(46, 0, "", " điểm")}
                   </div>
                   <div class="text-[13.5px] text-slate-700 mt-1 leading-relaxed">${keepViPhrases("Không gian tuyên truyền, giáo dục cộng đồng (11 điểm đã vận hành, 35 điểm đang xây dựng)")}</div>
@@ -3374,7 +3478,7 @@
       const infraLastSpan = isTopBottom06 ? "sm:col-span-2 lg:col-span-2" : "sm:col-span-2";
 
       const infraBlock = m.infraProjects ? `
-        <div class="mt-6 pt-5 border-t border-slate-100">
+        <div>
           <div class="text-center text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider mb-3.5" style="color:${m.accentDark};">
             Các công trình hạ tầng chiến lược và kinh tế biển nổi bật
           </div>
@@ -3407,40 +3511,57 @@
         </div>
       ` : "";
 
-      // DẤU ẤN 06: Văn bản 2 cột + 7 thẻ công trình hạ tầng chiến lược + Dải phim cuộn ngang 5 ảnh
+      // DẤU ẤN 06: Văn bản 1 cột chuẩn đọc (max-w-4xl) + Khối 7 công trình hạ tầng chiến lược full-width tách riêng + Dải phim cuộn ngang 5 ảnh
       if (isTopBottom06) {
         return `
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-            ${formatVerbatimParagraphs(m.paragraphs, true)}
-            ${infraBlock}
+          <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
           </div>
+          ${infraBlock ? `
+            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-7 mt-6" style="background-color:#FFFFFF;">
+              ${infraBlock}
+            </div>
+          ` : ""}
           ${buildFilmstripGallery(m)}
         `;
       }
 
-      // DẤU ẤN 01: Văn bản 2 cột báo chí trong thẻ trắng bo góc có viền trái nhấn đỏ #D91E2A + Khung ảnh lớn nền sáng tự trượt qua 5 hình
+      // DẤU ẤN 01: Văn bản 1 cột chuẩn đọc (max-w-4xl) trong thẻ trắng bo góc có viền trái nhấn đỏ #D91E2A + Khung ảnh lớn nền sáng tự trượt qua 5 hình
       if (m.num === "01") {
         return `
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 border-l-[5px] shadow-md p-6 sm:p-8 md:p-10" style="background-color:#FFFFFF; border-left-color:#D91E2A;">
-            ${formatVerbatimParagraphs(m.paragraphs, true)}
+          <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 border-l-[5px] shadow-md p-6 sm:p-8 md:p-10" style="background-color:#FFFFFF; border-left-color:#D91E2A;">
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
           </div>
           ${buildFullBleedAutoCarousel(m)}
         `;
       }
 
-      // DẤU ẤN 02, 07, 10 (Đảo chiều: Trái Chữ 7 cột | Phải Ảnh + KPI (02) hoặc Infographic SVG (07, 10) 5 cột)
-      const isReversed = (m.num === "02" || m.num === "07" || m.num === "10");
-      const showLeadPhoto = Boolean(leadPhoto && m.num !== "07" && m.num !== "10");
+      // DẤU ẤN 10: Xếp tầng dọc (Infographic 6 chỉ số full-width 3 cột -> Văn bản chuẩn đọc max-w-4xl -> Khối ảnh)
+      if (m.num === "10") {
+        return `
+          <div class="reveal mb-7">
+            ${buildDataWidget(m)}
+          </div>
+          <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
+          </div>
+          ${buildWideStackGallery(m)}
+        `;
+      }
+
+      // DẤU ẤN 02, 07 (Đảo chiều: Trái Chữ 7 cột | Phải Ảnh + KPI (02) hoặc Infographic SVG (07) 5 cột, căn bằng đáy items-stretch)
+      const isReversed = (m.num === "02" || m.num === "07");
+      const showLeadPhoto = Boolean(leadPhoto && m.num !== "07");
       const isFullBleedSub02 = (m.num === "02" && subPhotos.length > 0);
       const subColsClass = (m.num === "02" && subPhotos.length >= 3) ? "md:grid-cols-3" : "md:grid-cols-2";
 
       const mainBodyHtml = `
         <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
           <!-- Cột Ảnh Chính (nếu có) & Khối Số Liệu / Infographic SVG -->
-          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20 ${showLeadPhoto ? 'space-y-5' : ''}">
-            ${showLeadPhoto ? buildPhotoCard(leadPhoto, m.num, 0, "aspect-[16/10]") : ""}
+          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} flex flex-col ${showLeadPhoto ? 'gap-5' : ''} lg:sticky lg:top-20">
+            ${showLeadPhoto ? buildPhotoCard(leadPhoto, m.num, 0, m.num === "02" ? "aspect-[16/9]" : "aspect-[16/10]") : ""}
 
-            ${(m.num === "07" || m.num === "10") ? buildDataWidget(m) : (m.kpis && m.kpis.length ? `
+            ${m.num === "07" ? buildDataWidget(m) : (m.kpis && m.kpis.length ? `
               <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 sm:p-6" style="background-color:#FFFFFF;">
                 ${m.hideKpiTitle ? "" : `
                   <div class="text-center text-[13.5px] sm:text-[15.5px] font-extrabold uppercase tracking-wider mb-4" style="color:${m.accentDark};">
@@ -3464,15 +3585,14 @@
 
           <!-- Cột Văn Bản Nguyên Văn -->
           <div class="lg:col-span-7 ${isReversed ? 'lg:order-1' : 'lg:order-2'} bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-            ${formatVerbatimParagraphs(m.paragraphs)}
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
             ${infraBlock}
           </div>
         </div>
 
         ${m.num === "07" ? buildAccordionGallery(m) : ""}
-        ${m.num === "10" ? buildWideStackGallery(m) : ""}
 
-        ${(!isFullBleedSub02 && m.num !== "07" && m.num !== "10" && subPhotos.length) ? `
+        ${(!isFullBleedSub02 && m.num !== "07" && subPhotos.length) ? `
           <div class="reveal grid grid-cols-1 ${subColsClass} gap-5 mt-7">
             ${subPhotos.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx + 1, "aspect-[16/10]")).join("")}
           </div>
@@ -3509,22 +3629,22 @@
     function renderDataShowcase(m, idx) {
       const photos = m.photos || [];
 
-      // DẤU ẤN 03: Info trên -> Chữ 2 cột -> 1 Khung ảnh lớn tự động lướt qua 6 hình
+      // DẤU ẤN 03: Info trên -> Chữ chuẩn đọc max-w-4xl -> 1 Khung ảnh lớn tự động lướt qua 6 hình
       if (m.num === "03") {
         return {
           bodyHtml: `
             <div class="reveal mb-7">
               ${buildDataWidget(m)}
             </div>
-            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs, true)}
+            <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, false, m)}
             </div>
             ${buildAutoCarouselGallery(m)}
           `
         };
       }
 
-      // DẤU ẤN 08: Info trên -> Chữ 2 cột -> Lưới so le kiểu tạp chí (7/5 & 5/7)
+      // DẤU ẤN 08: Info trên -> Chữ chuẩn đọc max-w-4xl -> Lưới so le kiểu tạp chí (7/5 & 5/7)
       if (m.num === "08") {
         const spans08 = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
         const asymmetricGallery = photos.length ? `
@@ -3548,15 +3668,15 @@
             <div class="reveal mb-7">
               ${buildDataWidget(m)}
             </div>
-            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs, true)}
+            <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, false, m)}
             </div>
             ${asymmetricGallery}
           `
         };
       }
 
-      // DẤU ẤN 12: Chữ 2 cột -> Info 2 khối 6-6 -> Khối 4 ảnh Du lịch Full-bleed tràn chiều ngang màn hình
+      // DẤU ẤN 12: Chữ chuẩn đọc max-w-4xl -> Info 2 khối 6-6 -> Khối 4 ảnh Du lịch Full-bleed tràn chiều ngang màn hình
       if (m.num === "12") {
         const heroTravelPhoto = photos[0] || null;
         const stripTravelPhotos = photos.slice(1);
@@ -3586,8 +3706,8 @@
         ` : "";
         return {
           bodyHtml: `
-            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs, true)}
+            <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, false, m)}
             </div>
             <div class="reveal">
               ${buildDataWidget(m)}
@@ -3597,7 +3717,7 @@
         };
       }
 
-      // DẤU ẤN 05: 2 cột 50/50 (Trái Info | Phải Chữ) + Ảnh 1 Panorama 21:9 Full-bleed + 2 ảnh phụ trong max-w-7xl
+      // DẤU ẤN 05: 2 cột 50/50 căn bằng đáy (Trái Info | Phải Chữ) + Ảnh 1 Panorama 21:9 Full-bleed + 2 ảnh phụ trong max-w-7xl
       const panoramaLead = photos[0] || null;
       const panoramaSubs = photos.slice(1);
       const fullBleedHtml = panoramaLead ? `
@@ -3621,11 +3741,11 @@
       return {
         bodyHtml: `
           <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
-            <div class="lg:col-span-6 lg:order-1 lg:sticky lg:top-20">
+            <div class="lg:col-span-6 lg:order-1 flex flex-col lg:sticky lg:top-20">
               ${buildDataWidget(m)}
             </div>
             <div class="lg:col-span-6 lg:order-2 bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs)}
+              ${formatVerbatimParagraphs(m.paragraphs, false, m)}
             </div>
           </div>
         `,
@@ -3636,12 +3756,12 @@
 
     // KIỂU 3 — PHÓNG SỰ ẢNH & BENTO / SPOTLIGHT (3 KIỂU RIÊNG BIỆT):
     // - 04: Phóng sự ảnh (3 ảnh 7/5 trên + Giữa Chữ trái / Info phải + 2 ảnh đáy)
-    // - 09: Spotlight tương tác (Ảnh lớn 16:9 + 5 thumbnail bấm chọn trên + Info trái / Chữ phải)
-    // - 11: Sports Bento Grid (1 lớn trái + lưới 2x2 phải trên + Chữ 2 cột + Info 12 cột)
+    // - 09: Spotlight tương tác (Ảnh lớn 16:9 + 5 thumbnail bấm chọn trên -> Chữ chuẩn đọc max-w-4xl -> Info 5 cột full-width)
+    // - 11: Sports Bento Grid (1 lớn trái + lưới 2x2 phải trên + Chữ chuẩn đọc max-w-4xl + Info 12 cột)
     function renderPhotoEssay(m) {
       const photos = m.photos || [];
 
-      // DẤU ẤN 11: Sports Bento Grid (1 lớn trái 6 cột + lưới 2x2 phải 6 cột) -> Chữ 2 cột -> Info 12 cột
+      // DẤU ẤN 11: Sports Bento Grid (1 lớn trái 6 cột + lưới 2x2 phải 6 cột) -> Chữ chuẩn đọc max-w-4xl -> Info 12 cột
       if (m.num === "11") {
         const heroSportPhoto = photos[0] || null;
         const gridSportPhotos = photos.slice(1, 5);
@@ -3665,8 +3785,8 @@
 
         return `
           ${sportsBentoHtml}
-          <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
-            ${formatVerbatimParagraphs(m.paragraphs, true)}
+          <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
           </div>
           <div class="reveal">
             ${buildDataWidget(m)}
@@ -3674,23 +3794,22 @@
         `;
       }
 
-      // DẤU ẤN 09: Interactive Spotlight Gallery (Ảnh lớn 16:9 + 5 thumbnail bấm chọn) -> Info trái / Chữ phải
+      // DẤU ẤN 09: Interactive Spotlight Gallery (Ảnh lớn 16:9 + 5 thumbnail bấm chọn) -> Văn bản chuẩn đọc max-w-4xl -> Infographic xanh lá full-width 5 cột
       if (m.num === "09") {
         return `
           ${buildSpotlightGallery(m)}
 
-          <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
-            <div class="lg:col-span-5 lg:order-1 lg:sticky lg:top-20">
-              ${buildDataWidget(m)}
-            </div>
-            <div class="lg:col-span-7 lg:order-2 bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs)}
-            </div>
+          <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9 mb-7" style="background-color:#FFFFFF;">
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
+          </div>
+
+          <div class="reveal">
+            ${buildDataWidget(m)}
           </div>
         `;
       }
 
-      // DẤU ẤN 04: Phóng sự ảnh (3 ảnh 7/5 trên + Chữ trái / Info phải + 2 ảnh đáy)
+      // DẤU ẤN 04: Phóng sự ảnh (3 ảnh 7/5 trên + Chữ trái / Info phải căn bằng đáy + 2 ảnh đáy)
       const topPhotos = photos.slice(0, 3);
       const bottomPhotos = photos.slice(3);
 
@@ -3718,13 +3837,13 @@
         ${topPhotosHtml}
 
         <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
-          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} lg:sticky lg:top-20">
+          <div class="lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'} flex flex-col lg:sticky lg:top-20">
             ${buildDataWidget(m)}
           </div>
 
           <!-- Bài Viết Nguyên Văn 100% -->
           <div class="lg:col-span-7 ${isReversed ? 'lg:order-1' : 'lg:order-2'} bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-            ${formatVerbatimParagraphs(m.paragraphs)}
+            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
           </div>
         </div>
 
