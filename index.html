@@ -1252,11 +1252,10 @@
         ],
         photos: [
           { id: "", file: "Du khách tham quan TPHCM trên xe buýt 2 tầng. Ảnh HOÀNG TRIỀU_1.webp", caption: "Du khách quốc tế thích thú khám phá đô thị TPHCM trên xe buýt 2 tầng. Ảnh: HOÀNG TRIỀU" },
-          { id: "", file: "Khai mạc 1.webp", caption: "Lễ Khai mạc Đại hội Thể thao toàn quốc lần thứ X năm 2026 hoành tráng tại TPHCM. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Du khách tham quan TPHCM - ảnh Hoàng Triều_1.webp", caption: "Du khách trải nghiệm du lịch đường sông ngắm toàn cảnh đô thị hiện đại dọc sông Sài Gòn. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Du khách tại Bảo tàng TPHCM. Ảnh HOÀNG TRIỀU.webp", caption: "Du khách tham quan, tìm hiểu di sản kiến trúc và lịch sử tại Bảo tàng TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "", file: "CẦU LÔNG TPHCM.webp", caption: "Cầu lông TPHCM vỡ òa cảm xúc với cú đúp huy chương vàng đầy thuyết phục. Ảnh: HOÀNG TRIỀU" },
-          { id: "", file: "Vovinam 21.webp", caption: "Pha ra đòn đẹp mắt, đầy uy lực của vận động viên Vovinam TPHCM tại Đại hội. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "Khai mạc 1.webp", caption: "Lễ Khai mạc Đại hội Thể thao toàn quốc lần thứ X năm 2026 hoành tráng tại TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "CẦU LÔNG TPHCM.webp", caption: "Cầu lông TPHCM vỡ òa cảm xúc với cú đúp huy chương vàng đầy thuyết phục. Ảnh: HOÀNG TRIỀU" }
         ]
       }
     ];
@@ -1410,22 +1409,29 @@
       `;
     }
 
-    // Khung Spotlight tương tác (Ảnh lớn 16:9 + chấm chỉ báo chuyển ảnh — Dấu ấn 08)
+    // Khung Spotlight tương tác (Ảnh lớn 16:9 + chấm chỉ báo chuyển ảnh + tự động chuyển 5s — Dấu ấn 08)
     const spotlightState = {};
+    const spotlightAutoState = {};
 
     function buildSpotlightGallery(m) {
       const photos = m.photos || [];
       if (!photos.length) return "";
       spotlightState[m.num] = 0;
+      spotlightAutoState[m.num] = { timer: null, paused: false, inView: true, suppressClickUntil: 0 };
       const first = photos[0];
       const safeFirstCaption = escapeHtmlAttr(first.caption || "");
       const firstEncFile = encodeURIComponent(first.file || "");
       const firstEncAltFile = encodeURIComponent(first.altFile || "");
 
       return `
-        <div class="reveal bg-white rounded-3xl border shadow-md p-3.5 sm:p-5 mt-7" style="background-color:#FFFFFF;border-color:${m.accent}38;">
+        <div
+          id="spotlight-gallery-${m.num}"
+          data-spotlight-gallery="${m.num}"
+          class="reveal bg-white rounded-3xl border shadow-md p-3.5 sm:p-5 mt-7"
+          style="background-color:#FFFFFF;border-color:${m.accent}38;"
+        >
           <figure class="group flex flex-col">
-            <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100 select-none" style="background-color:#F1F5F9;">
+            <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100 select-none" style="background-color:#F1F5F9;touch-action:pan-y;">
               <button
                 id="spotlight-stage-btn-${m.num}"
                 type="button"
@@ -1519,16 +1525,16 @@
       `;
     }
 
-    function stepSpotlightPhoto(milestoneNum, delta) {
+    function stepSpotlightPhoto(milestoneNum, delta, isAuto = false) {
       const m = MILESTONES.find(x => x.num === milestoneNum);
       if (!m || !m.photos || !m.photos.length) return;
       const current = spotlightState[milestoneNum] || 0;
       const total = m.photos.length;
       const nextIdx = ((current + delta) % total + total) % total;
-      selectSpotlightPhoto(milestoneNum, nextIdx);
+      selectSpotlightPhoto(milestoneNum, nextIdx, !isAuto);
     }
 
-    function selectSpotlightPhoto(milestoneNum, idx) {
+    function selectSpotlightPhoto(milestoneNum, idx, resetTimer = true) {
       const m = MILESTONES.find(x => x.num === milestoneNum);
       if (!m || !m.photos || !m.photos[idx]) return;
       const photo = m.photos[idx];
@@ -1583,12 +1589,110 @@
         btn.classList.toggle("w-2.5", !isSelected);
       });
 
+      if (resetTimer) {
+        startSpotlightTimer(milestoneNum);
+      }
       notifyIframeResize();
     }
 
     function openSpotlightLightbox(milestoneNum) {
       const activeIdx = spotlightState[milestoneNum] || 0;
       openLightbox(milestoneNum, activeIdx);
+    }
+
+    function startSpotlightTimer(milestoneNum) {
+      const state = spotlightAutoState[milestoneNum];
+      if (!state) return;
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        if (document.hidden || !state.inView || state.paused) return;
+        const lbModal = document.getElementById("lightbox-modal");
+        const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
+        if (lbOpen) return;
+        stepSpotlightPhoto(milestoneNum, 1, true);
+      }, 5000);
+    }
+
+    function initSpotlightAutoplay() {
+      const spotlightObserver = typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              const num = entry.target.dataset.spotlightGallery;
+              const st = spotlightAutoState[num];
+              if (st) st.inView = entry.isIntersecting;
+            });
+          }, { threshold: 0.1 })
+        : null;
+
+      document.querySelectorAll("[data-spotlight-gallery]").forEach(el => {
+        const num = el.dataset.spotlightGallery;
+        const state = spotlightAutoState[num];
+        if (!state) return;
+
+        if (spotlightObserver) {
+          state.inView = false;
+          spotlightObserver.observe(el);
+        } else {
+          state.inView = true;
+        }
+
+        el.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") state.paused = true;
+        });
+        el.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") state.paused = false;
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        state.suppressClickUntil = 0;
+
+        el.addEventListener("click", (e) => {
+          if (Date.now() < state.suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+
+        el.addEventListener("touchstart", (e) => {
+          if (!e.touches || !e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        el.addEventListener("touchend", (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            state.suppressClickUntil = Date.now() + 400;
+            stepSpotlightPhoto(num, dx < 0 ? 1 : -1, false);
+          }
+        }, { passive: true });
+
+        startSpotlightTimer(num);
+      });
+
+      const syncSpotlightsView = () => {
+        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const fullHeightIframe = isFullHeightIframeMode();
+        document.querySelectorAll("[data-spotlight-gallery]").forEach(el => {
+          const num = el.dataset.spotlightGallery;
+          const state = spotlightAutoState[num];
+          if (!state) return;
+          if (fullHeightIframe) {
+            state.inView = true;
+          } else {
+            const rect = el.getBoundingClientRect();
+            if (rect.height > 0 && rect.top < viewH && rect.bottom > 0) {
+              state.inView = true;
+            }
+          }
+        });
+      };
+
+      syncSpotlightsView();
+      window.addEventListener("load", syncSpotlightsView, { passive: true });
+      window.addEventListener("resize", syncSpotlightsView, { passive: true });
     }
 
     // Khung ảnh lớn tự động lướt qua 6 hình (Dấu ấn 03)
@@ -1765,7 +1869,7 @@
         const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
         if (lbOpen) return;
         goAutoCarouselSlide(milestoneNum, state.idx + 1, false);
-      }, 4000);
+      }, 5000);
     }
 
     function initAutoCarousels() {
@@ -1853,14 +1957,17 @@
       window.addEventListener("resize", syncCarouselsLayout, { passive: true });
     }
 
-    // DẢI PHIM CUỘN NGANG (Horizontal Snap Filmstrip - Dấu ấn 06)
+    // DẢI PHIM CUỘN NGANG (Horizontal Snap Filmstrip + tự động cuộn 5s - Dấu ấn 06)
+    const filmstripAutoState = {};
+
     function buildFilmstripGallery(m) {
       const photos = m.photos || [];
       if (!photos.length) return "";
+      filmstripAutoState[m.num] = { timer: null, paused: false, inView: true, cooldownUntil: 0 };
       const totalStr = String(photos.length).padStart(2, "0");
 
       return `
-        <div class="reveal mt-7 min-w-0">
+        <div id="filmstrip-gallery-${m.num}" data-filmstrip-gallery="${m.num}" class="reveal mt-7 min-w-0">
           <div class="flex items-center justify-end gap-2 mb-3.5">
             <button
               type="button"
@@ -1948,27 +2055,137 @@
       `;
     }
 
-    function scrollFilmstrip(milestoneNum, dir) {
+    function scrollFilmstrip(milestoneNum, dir, isAuto = false) {
       const track = document.getElementById(`filmstrip-track-${milestoneNum}`);
       if (!track) return;
       const firstCard = track.querySelector("figure");
       const step = firstCard ? (firstCard.offsetWidth + 16) : Math.max(280, Math.round(track.clientWidth * 0.65));
-      track.scrollBy({ left: dir * step, behavior: "smooth" });
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+
+      if (dir > 0 && track.scrollLeft >= maxScroll - 8) {
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      } else if (dir < 0 && track.scrollLeft <= 8) {
+        track.scrollTo({ left: maxScroll, behavior: "smooth" });
+      } else {
+        track.scrollBy({ left: dir * step, behavior: "smooth" });
+      }
+
+      if (!isAuto) {
+        startFilmstripTimer(milestoneNum);
+      }
     }
 
-    // DẢI ẢNH XẾP QUẠT MỞ RỘNG (Interactive Expandable Accordion - Dấu ấn 07)
+    function startFilmstripTimer(milestoneNum) {
+      const state = filmstripAutoState[milestoneNum];
+      if (!state) return;
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        if (document.hidden || !state.inView || state.paused || Date.now() < state.cooldownUntil) return;
+        const lbModal = document.getElementById("lightbox-modal");
+        const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
+        if (lbOpen) return;
+        scrollFilmstrip(milestoneNum, 1, true);
+      }, 5000);
+    }
+
+    function initFilmstripAutoplay() {
+      const filmstripObserver = typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              const num = entry.target.dataset.filmstripGallery;
+              const st = filmstripAutoState[num];
+              if (st) st.inView = entry.isIntersecting;
+            });
+          }, { threshold: 0.1 })
+        : null;
+
+      document.querySelectorAll("[data-filmstrip-gallery]").forEach(el => {
+        const num = el.dataset.filmstripGallery;
+        const state = filmstripAutoState[num];
+        if (!state) return;
+
+        if (filmstripObserver) {
+          state.inView = false;
+          filmstripObserver.observe(el);
+        } else {
+          state.inView = true;
+        }
+
+        el.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") state.paused = true;
+        });
+        el.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") state.paused = false;
+        });
+
+        const track = document.getElementById(`filmstrip-track-${num}`);
+        if (track) {
+          const bumpCooldown = () => {
+            state.cooldownUntil = Date.now() + 6000;
+          };
+          track.addEventListener("touchstart", () => {
+            state.paused = true;
+            bumpCooldown();
+          }, { passive: true });
+          track.addEventListener("touchend", () => {
+            state.paused = false;
+            bumpCooldown();
+            startFilmstripTimer(num);
+          }, { passive: true });
+          track.addEventListener("touchcancel", () => {
+            state.paused = false;
+            bumpCooldown();
+          }, { passive: true });
+          track.addEventListener("pointerdown", () => {
+            bumpCooldown();
+          }, { passive: true });
+          track.addEventListener("wheel", () => {
+            bumpCooldown();
+          }, { passive: true });
+        }
+
+        startFilmstripTimer(num);
+      });
+
+      const syncFilmstripsView = () => {
+        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const fullHeightIframe = isFullHeightIframeMode();
+        document.querySelectorAll("[data-filmstrip-gallery]").forEach(el => {
+          const num = el.dataset.filmstripGallery;
+          const state = filmstripAutoState[num];
+          if (!state) return;
+          if (fullHeightIframe) {
+            state.inView = true;
+          } else {
+            const rect = el.getBoundingClientRect();
+            if (rect.height > 0 && rect.top < viewH && rect.bottom > 0) {
+              state.inView = true;
+            }
+          }
+        });
+      };
+
+      syncFilmstripsView();
+      window.addEventListener("load", syncFilmstripsView, { passive: true });
+      window.addEventListener("resize", syncFilmstripsView, { passive: true });
+    }
+
+    // DẢI ẢNH XẾP QUẠT MỞ RỘNG (Interactive Expandable Accordion + tự động luân phiên 5s trên Desktop - Dấu ấn 07)
     const accordionActiveState = {};
+    const accordionAutoState = {};
 
     function buildAccordionGallery(m) {
       const photos = m.photos || [];
       if (!photos.length) return "";
       accordionActiveState[m.num] = 0;
+      accordionAutoState[m.num] = { timer: null, paused: false, inView: true, total: photos.length };
 
       return `
         <div class="reveal mt-7 min-w-0">
           <!-- Desktop (lg+): 4 thẻ ảnh xếp quạt mở rộng mượt mà -->
           <div
             id="accordion-gallery-${m.num}"
+            data-accordion-gallery="${m.num}"
             class="hidden lg:flex gap-3 h-[380px] w-full"
             role="region"
             aria-label="Bộ ảnh Khoa học Công nghệ và Đổi mới sáng tạo"
@@ -2053,19 +2270,22 @@
       `;
     }
 
-    function setAccordionActive(milestoneNum, idx) {
+    function setAccordionActive(milestoneNum, idx, resetTimer = false) {
       accordionActiveState[milestoneNum] = idx;
       document.querySelectorAll(`[data-accordion-panel="${milestoneNum}"]`).forEach(panel => {
         const panelIdx = parseInt(panel.dataset.idx || "0", 10);
         panel.classList.toggle("is-active", panelIdx === idx);
       });
+      if (resetTimer) {
+        startAccordionTimer(milestoneNum);
+      }
       notifyIframeResize();
     }
 
     function hoverAccordionPanel(e, milestoneNum, idx) {
       if (e && e.pointerType && e.pointerType !== "mouse") return;
       if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        setAccordionActive(milestoneNum, idx);
+        setAccordionActive(milestoneNum, idx, true);
       }
     }
 
@@ -2073,8 +2293,81 @@
       if (accordionActiveState[milestoneNum] === idx) {
         openLightbox(milestoneNum, idx);
       } else {
-        setAccordionActive(milestoneNum, idx);
+        setAccordionActive(milestoneNum, idx, true);
       }
+    }
+
+    function startAccordionTimer(milestoneNum) {
+      const state = accordionAutoState[milestoneNum];
+      if (!state || state.total < 2) return;
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        if (document.hidden || !state.inView || state.paused) return;
+        const lbModal = document.getElementById("lightbox-modal");
+        const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
+        if (lbOpen) return;
+        const galleryEl = document.getElementById(`accordion-gallery-${milestoneNum}`);
+        if (!galleryEl || galleryEl.offsetParent === null) return;
+        const current = accordionActiveState[milestoneNum] || 0;
+        const nextIdx = (current + 1) % state.total;
+        setAccordionActive(milestoneNum, nextIdx, false);
+      }, 5000);
+    }
+
+    function initAccordionAutoplay() {
+      const accordionObserver = typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              const num = entry.target.dataset.accordionGallery;
+              const st = accordionAutoState[num];
+              if (st) st.inView = entry.isIntersecting;
+            });
+          }, { threshold: 0.1 })
+        : null;
+
+      document.querySelectorAll("[data-accordion-gallery]").forEach(el => {
+        const num = el.dataset.accordionGallery;
+        const state = accordionAutoState[num];
+        if (!state) return;
+
+        if (accordionObserver) {
+          state.inView = false;
+          accordionObserver.observe(el);
+        } else {
+          state.inView = true;
+        }
+
+        el.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") state.paused = true;
+        });
+        el.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") state.paused = false;
+        });
+
+        startAccordionTimer(num);
+      });
+
+      const syncAccordionsView = () => {
+        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const fullHeightIframe = isFullHeightIframeMode();
+        document.querySelectorAll("[data-accordion-gallery]").forEach(el => {
+          const num = el.dataset.accordionGallery;
+          const state = accordionAutoState[num];
+          if (!state) return;
+          if (fullHeightIframe) {
+            state.inView = true;
+          } else {
+            const rect = el.getBoundingClientRect();
+            if (rect.height > 0 && rect.top < viewH && rect.bottom > 0) {
+              state.inView = true;
+            }
+          }
+        });
+      };
+
+      syncAccordionsView();
+      window.addEventListener("load", syncAccordionsView, { passive: true });
+      window.addEventListener("resize", syncAccordionsView, { passive: true });
     }
 
     // LƯỚI ẢNH 1 RỘNG 16:9 TRÊN + 3 ĐỀU 4:3 DƯỚI DÙNG CHUNG CHÚ THÍCH (Dấu ấn 10)
@@ -2722,7 +3015,7 @@
               <circle cx="19" cy="36.5" r="1.8" fill="#9F1239"/>
               <circle cx="45" cy="36.5" r="5" fill="#FFF1F2" stroke="#9F1239" stroke-width="1.75"/>
               <circle cx="45" cy="36.5" r="1.8" fill="#9F1239"/>
-              <path d="M27 5.5C30.5 4 34 5.2 35 8.5C31.5 9.8 28 8.5 27 5.5Z" fill="#86EFAC" stroke="#166534" stroke-width="1.25" stroke-linejoin="round"/>
+              <path d="M27 5.5C30.5 4 34 5.2 35 8.5C31.5 9.8 28 8.5 27 5.5Z" fill="#FECDD3" stroke="#9F1239" stroke-width="1.25" stroke-linejoin="round"/>
             </svg>`
           }
         ];
@@ -2731,27 +3024,27 @@
           {
             val: animatedNumHtml(480913, 0, "", ""),
             label: "Cây xanh đã trồng",
-            svg: '<path d="M8 40Q24 35.5 40 40" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"/><path d="M12 40Q24 37 36 40H12Z" fill="#DCFCE7"/><path d="M21 9C15.5 9 11.5 13 11.5 17.8C11.5 21.8 14.5 25 18.5 25.5H23.5C27.5 25 30.5 21.8 30.5 17.8C30.5 13 26.5 9 21 9Z" fill="#BBF7D0" stroke="#166534" stroke-width="1.65" stroke-linejoin="round"/><circle cx="16.5" cy="15.5" r="2.2" fill="#86EFAC"/><path d="M21 38V20.5M21 25.5L16.5 21.5M21 24L25.5 20.5" stroke="#166534" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 38V29.5" stroke="#166534" stroke-width="1.6" stroke-linecap="round"/><path d="M35 31C32.2 29.8 31.2 27 33.2 25.5C35.2 24.5 36.8 27.5 35 31Z" fill="#86EFAC" stroke="#166534" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 32.5C37.8 31.5 39.2 29 37.6 27.5C36 26.4 34.4 29.2 35 32.5Z" fill="#DCFCE7" stroke="#166534" stroke-width="1.4" stroke-linejoin="round"/>'
+            svg: '<path d="M8 40Q24 35.5 40 40" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"/><path d="M12 40Q24 37 36 40H12Z" fill="#FFE4E6"/><path d="M21 9C15.5 9 11.5 13 11.5 17.8C11.5 21.8 14.5 25 18.5 25.5H23.5C27.5 25 30.5 21.8 30.5 17.8C30.5 13 26.5 9 21 9Z" fill="#FECDD3" stroke="#9F1239" stroke-width="1.65" stroke-linejoin="round"/><circle cx="16.5" cy="15.5" r="2.2" fill="#FFE4E6"/><path d="M21 38V20.5M21 25.5L16.5 21.5M21 24L25.5 20.5" stroke="#9F1239" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 38V29.5" stroke="#9F1239" stroke-width="1.6" stroke-linecap="round"/><path d="M35 31C32.2 29.8 31.2 27 33.2 25.5C35.2 24.5 36.8 27.5 35 31Z" fill="#FECDD3" stroke="#9F1239" stroke-width="1.4" stroke-linejoin="round"/><path d="M35 32.5C37.8 31.5 39.2 29 37.6 27.5C36 26.4 34.4 29.2 35 32.5Z" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.4" stroke-linejoin="round"/>'
           },
           {
             val: animatedNumHtml(359, 0, "", ""),
             label: "Vườn cây Đại đoàn kết",
-            svg: '<path d="M6 39Q24 34 42 39" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"/><path d="M9 36.5H39M13 33V38.5M20 33V38M28 33V38M35 33V38.5" stroke="#166534" stroke-width="1.35" stroke-linecap="round" opacity="0.65"/><circle cx="13" cy="18.5" r="5.5" fill="#DCFCE7" stroke="#166534" stroke-width="1.6"/><path d="M13 33V21.5" stroke="#166534" stroke-width="1.65" stroke-linecap="round"/><circle cx="35" cy="18.5" r="5.5" fill="#DCFCE7" stroke="#166534" stroke-width="1.6"/><path d="M35 33V21.5" stroke="#166534" stroke-width="1.65" stroke-linecap="round"/><circle cx="24" cy="14.5" r="7" fill="#BBF7D0" stroke="#166534" stroke-width="1.7"/><circle cx="22" cy="12.5" r="2" fill="#86EFAC"/><path d="M24 33V17.5M24 21L21 18.5M24 21L27 18.5" stroke="#166534" stroke-width="1.75" stroke-linecap="round"/>'
+            svg: '<path d="M6 39Q24 34 42 39" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"/><path d="M9 36.5H39M13 33V38.5M20 33V38M28 33V38M35 33V38.5" stroke="#9F1239" stroke-width="1.35" stroke-linecap="round" opacity="0.65"/><circle cx="13" cy="18.5" r="5.5" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.6"/><path d="M13 33V21.5" stroke="#9F1239" stroke-width="1.65" stroke-linecap="round"/><circle cx="35" cy="18.5" r="5.5" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.6"/><path d="M35 33V21.5" stroke="#9F1239" stroke-width="1.65" stroke-linecap="round"/><circle cx="24" cy="14.5" r="7" fill="#FECDD3" stroke="#9F1239" stroke-width="1.7"/><circle cx="22" cy="12.5" r="2" fill="#FFE4E6"/><path d="M24 33V17.5M24 21L21 18.5M24 21L27 18.5" stroke="#9F1239" stroke-width="1.75" stroke-linecap="round"/>'
           },
           {
             val: animatedNumHtml(88, 0, "", ""),
             label: "Tuyến đường xanh, đường hoa",
-            svg: '<path d="M14 40L21 12H27L34 40H14Z" fill="#F0FDF4" stroke="#166534" stroke-width="1.65" stroke-linejoin="round"/><path d="M24 15V20M24 24V29M24 33V38" stroke="#16A34A" stroke-width="1.75" stroke-linecap="round"/><path d="M10.5 34V24M37.5 34V24" stroke="#166534" stroke-width="1.6" stroke-linecap="round"/><circle cx="10.5" cy="19.5" r="5" fill="#BBF7D0" stroke="#166534" stroke-width="1.6"/><circle cx="37.5" cy="19.5" r="5" fill="#BBF7D0" stroke="#166534" stroke-width="1.6"/><circle cx="8" cy="34.5" r="2.6" fill="#FEF08A" stroke="#166534" stroke-width="1.3"/><circle cx="13" cy="36" r="2.4" fill="#86EFAC" stroke="#166534" stroke-width="1.3"/><circle cx="40" cy="34.5" r="2.6" fill="#FEF08A" stroke="#166534" stroke-width="1.3"/><circle cx="35" cy="36" r="2.4" fill="#86EFAC" stroke="#166534" stroke-width="1.3"/>'
+            svg: '<path d="M14 40L21 12H27L34 40H14Z" fill="#FFF1F2" stroke="#9F1239" stroke-width="1.65" stroke-linejoin="round"/><path d="M24 15V20M24 24V29M24 33V38" stroke="#E11D48" stroke-width="1.75" stroke-linecap="round"/><path d="M10.5 34V24M37.5 34V24" stroke="#9F1239" stroke-width="1.6" stroke-linecap="round"/><circle cx="10.5" cy="19.5" r="5" fill="#FECDD3" stroke="#9F1239" stroke-width="1.6"/><circle cx="37.5" cy="19.5" r="5" fill="#FECDD3" stroke="#9F1239" stroke-width="1.6"/><circle cx="8" cy="34.5" r="2.6" fill="#FEF08A" stroke="#9F1239" stroke-width="1.3"/><circle cx="13" cy="36" r="2.4" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.3"/><circle cx="40" cy="34.5" r="2.6" fill="#FEF08A" stroke="#9F1239" stroke-width="1.3"/><circle cx="35" cy="36" r="2.4" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.3"/>'
           },
           {
             val: animatedNumHtml(35, 0, "", ""),
             label: "Công viên Đại đoàn kết",
-            svg: '<path d="M6 40H42" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"/><path d="M11 40V14C11 11.5 13 10 15.5 10" stroke="#166534" stroke-width="1.65" stroke-linecap="round"/><circle cx="16.5" cy="12" r="2.4" fill="#FEF08A" stroke="#166534" stroke-width="1.4"/><path d="M36 40V23" stroke="#166534" stroke-width="1.65" stroke-linecap="round"/><circle cx="36" cy="17" r="6.5" fill="#BBF7D0" stroke="#166534" stroke-width="1.65"/><rect x="16" y="25" width="18" height="5" rx="1.2" fill="#DCFCE7" stroke="#166534" stroke-width="1.55"/><rect x="15" y="31.5" width="20" height="3.2" rx="1" fill="#86EFAC" stroke="#166534" stroke-width="1.55"/><path d="M18 34.7V40M32 34.7V40M19 30V31.5M31 30V31.5" stroke="#166534" stroke-width="1.6" stroke-linecap="round"/>'
+            svg: '<path d="M6 40H42" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"/><path d="M11 40V14C11 11.5 13 10 15.5 10" stroke="#9F1239" stroke-width="1.65" stroke-linecap="round"/><circle cx="16.5" cy="12" r="2.4" fill="#FEF08A" stroke="#9F1239" stroke-width="1.4"/><path d="M36 40V23" stroke="#9F1239" stroke-width="1.65" stroke-linecap="round"/><circle cx="36" cy="17" r="6.5" fill="#FECDD3" stroke="#9F1239" stroke-width="1.65"/><rect x="16" y="25" width="18" height="5" rx="1.2" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.55"/><rect x="15" y="31.5" width="20" height="3.2" rx="1" fill="#FECDD3" stroke="#9F1239" stroke-width="1.55"/><path d="M18 34.7V40M32 34.7V40M19 30V31.5M31 30V31.5" stroke="#9F1239" stroke-width="1.6" stroke-linecap="round"/>'
           },
           {
             val: animatedNumHtml(1, 0, "Hơn ", " triệu m²"),
             label: "Diện tích phủ xanh tăng thêm",
-            svg: '<path d="M7 15L17 11L29 15L39 11V35L29 39L17 35L7 39V15Z" fill="#DCFCE7" stroke="#166534" stroke-width="1.65" stroke-linejoin="round"/><path d="M17 11V35M29 15V39" stroke="#16A34A" stroke-width="1.25" stroke-dasharray="2.5 2.5"/><path d="M15 27C15 20.5 20.5 17 26.5 18C26 24 21.5 28 15 27Z" fill="#86EFAC" stroke="#166534" stroke-width="1.55" stroke-linejoin="round"/><path d="M15 27L22.5 21.5" stroke="#166534" stroke-width="1.4" stroke-linecap="round"/><circle cx="36.5" cy="12.5" r="6.5" fill="#FEF08A" stroke="#166534" stroke-width="1.55"/><path d="M36.5 15.8V9.5M34 11.8L36.5 9.2L39 11.8" stroke="#166534" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+            svg: '<path d="M7 15L17 11L29 15L39 11V35L29 39L17 35L7 39V15Z" fill="#FFE4E6" stroke="#9F1239" stroke-width="1.65" stroke-linejoin="round"/><path d="M17 11V35M29 15V39" stroke="#E11D48" stroke-width="1.25" stroke-dasharray="2.5 2.5"/><path d="M15 27C15 20.5 20.5 17 26.5 18C26 24 21.5 28 15 27Z" fill="#FECDD3" stroke="#9F1239" stroke-width="1.55" stroke-linejoin="round"/><path d="M15 27L22.5 21.5" stroke="#9F1239" stroke-width="1.4" stroke-linecap="round"/><circle cx="36.5" cy="12.5" r="6.5" fill="#FEF08A" stroke="#9F1239" stroke-width="1.55"/><path d="M36.5 15.8V9.5M34 11.8L36.5 9.2L39 11.8" stroke="#9F1239" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
           }
         ];
 
@@ -2827,26 +3120,26 @@
 
               <!-- Tầng 3: Môi trường xanh - sạch - đẹp -->
               <div class="flex items-center justify-center gap-2.5 mb-3.5">
-                <span class="hidden sm:inline-block flex-1 h-[1px] bg-green-200"></span>
-                <span class="text-xs sm:text-[13.5px] font-extrabold uppercase tracking-wider text-[#166534] text-center">
+                <span class="hidden sm:inline-block flex-1 h-[1px] bg-rose-200"></span>
+                <span class="text-xs sm:text-[13.5px] font-extrabold uppercase tracking-wider text-[#9F1239] text-center">
                   Không gian sống xanh – Phủ xanh đô thị (*)
                 </span>
-                <span class="hidden sm:inline-block flex-1 h-[1px] bg-green-200"></span>
+                <span class="hidden sm:inline-block flex-1 h-[1px] bg-rose-200"></span>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 ${greenItems08.map((it, gIdx) => `
-                  <div class="${gIdx === 4 ? 'col-span-2 sm:col-span-1' : ''} rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-3.5 flex flex-col items-center text-center gap-2">
+                  <div class="${gIdx === 4 ? 'col-span-2 sm:col-span-1' : ''} rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-3.5 flex flex-col items-center text-center gap-2">
                     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-11 h-11 shrink-0">${it.svg}</svg>
                     <div class="min-w-0">
-                      <div class="num-font font-bold text-base sm:text-[17px] xl:text-[18px] text-[#15803D] leading-tight">${it.val}</div>
+                      <div class="num-font font-bold text-base sm:text-[17px] xl:text-[18px] text-[#E11D48] leading-tight">${it.val}</div>
                       <div class="text-[13px] text-slate-700 leading-snug mt-0.5">${keepViPhrases(it.label)}</div>
                     </div>
                   </div>
                 `).join("")}
               </div>
 
-              <div class="mt-2.5 text-right text-[13px] italic text-[#526A60]">
+              <div class="mt-2.5 text-right text-[13px] italic text-rose-900/70">
                 (*) Kết quả tổng hợp đến ngày 27&#8209;11
               </div>
             </div>
@@ -2913,66 +3206,66 @@
               </div>
 
               <!-- Trụ cột 2: Đối ngoại địa phương & Thu hút FDI -->
-              <div class="lg:col-span-6 rounded-2xl bg-[#FAF5FF] border border-purple-200 p-4 sm:p-5 flex flex-col justify-between">
+              <div class="lg:col-span-6 rounded-2xl bg-[#FDF4FF] border border-[#F0ABFC] p-4 sm:p-5 flex flex-col justify-between">
                 <div>
                   <div class="flex items-center justify-center gap-2 mb-3.5">
-                    <span class="hidden sm:inline-block flex-1 h-[1px] bg-purple-200"></span>
-                    <span class="text-[13.5px] sm:text-[15px] font-extrabold uppercase tracking-wider text-[#6B21A8] text-center">
+                    <span class="hidden sm:inline-block flex-1 h-[1px] bg-fuchsia-200"></span>
+                    <span class="text-[13.5px] sm:text-[15px] font-extrabold uppercase tracking-wider text-[#86198F] text-center">
                       Đối ngoại địa phương &amp; Kết nối nguồn lực quốc tế
                     </span>
-                    <span class="hidden sm:inline-block flex-1 h-[1px] bg-purple-200"></span>
+                    <span class="hidden sm:inline-block flex-1 h-[1px] bg-fuchsia-200"></span>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3.5">
-                    <div class="bg-white rounded-xl p-3 border border-purple-200 flex flex-col items-center text-center gap-1.5">
+                    <div class="bg-white rounded-xl p-3 border border-[#F0ABFC] flex flex-col items-center text-center gap-1.5">
                       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 shrink-0">
-                        <circle cx="21" cy="27" r="14" fill="#F3E8FF" stroke="#6B21A8" stroke-width="1.65"/>
-                        <ellipse cx="21" cy="27" rx="6.5" ry="14" stroke="#9333EA" stroke-width="1.4"/>
-                        <path d="M7 27H35M10 20H32M10 34H32" stroke="#9333EA" stroke-width="1.2"/>
-                        <path d="M26 12L42 6L36.5 16.5L39.5 20L31.5 17.5L28 20L28.5 15.5L26 12Z" fill="#FEF08A" stroke="#6B21A8" stroke-width="1.5" stroke-linejoin="round"/>
+                        <circle cx="21" cy="27" r="14" fill="#FAE8FF" stroke="#86198F" stroke-width="1.65"/>
+                        <ellipse cx="21" cy="27" rx="6.5" ry="14" stroke="#C026D3" stroke-width="1.4"/>
+                        <path d="M7 27H35M10 20H32M10 34H32" stroke="#C026D3" stroke-width="1.2"/>
+                        <path d="M26 12L42 6L36.5 16.5L39.5 20L31.5 17.5L28 20L28.5 15.5L26 12Z" fill="#FEF08A" stroke="#86198F" stroke-width="1.5" stroke-linejoin="round"/>
                       </svg>
-                      <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(30, 0, "", "")}</div>
+                      <div class="num-font font-bold text-xl text-[#A21CAF]">${animatedNumHtml(30, 0, "", "")}</div>
                       <div class="text-[12.5px] text-slate-600 leading-snug">Chuyến công tác nước ngoài của lãnh đạo Thành phố</div>
                     </div>
 
-                    <div class="bg-white rounded-xl p-3 border border-purple-200 flex flex-col items-center text-center gap-1.5">
+                    <div class="bg-white rounded-xl p-3 border border-[#F0ABFC] flex flex-col items-center text-center gap-1.5">
                       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 shrink-0">
-                        <circle cx="13.5" cy="14" r="3.4" fill="#F3E8FF" stroke="#6B21A8" stroke-width="1.55"/>
-                        <circle cx="24" cy="11.5" r="4" fill="#FEF08A" stroke="#6B21A8" stroke-width="1.6"/>
-                        <circle cx="34.5" cy="14" r="3.4" fill="#F3E8FF" stroke="#6B21A8" stroke-width="1.55"/>
-                        <path d="M7 29L14 24L22 27.5L28 24L34 24L41 29L36 35.5L29 31.5L24 36.5L17 31.5L12 35.5L7 29Z" fill="#E9D5FF" stroke="#6B21A8" stroke-width="1.6" stroke-linejoin="round"/>
+                        <circle cx="13.5" cy="14" r="3.4" fill="#FAE8FF" stroke="#86198F" stroke-width="1.55"/>
+                        <circle cx="24" cy="11.5" r="4" fill="#FEF08A" stroke="#86198F" stroke-width="1.6"/>
+                        <circle cx="34.5" cy="14" r="3.4" fill="#FAE8FF" stroke="#86198F" stroke-width="1.55"/>
+                        <path d="M7 29L14 24L22 27.5L28 24L34 24L41 29L36 35.5L29 31.5L24 36.5L17 31.5L12 35.5L7 29Z" fill="#F5D0FE" stroke="#86198F" stroke-width="1.6" stroke-linejoin="round"/>
                       </svg>
-                      <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(160, 0, "Hơn ", "")}</div>
+                      <div class="num-font font-bold text-xl text-[#A21CAF]">${animatedNumHtml(160, 0, "Hơn ", "")}</div>
                       <div class="text-[12.5px] text-slate-600 leading-snug">Đoàn lãnh đạo, tổ chức và đối tác quốc tế đến làm việc</div>
                     </div>
 
-                    <div class="bg-white rounded-xl p-3 border border-purple-200 flex flex-col items-center text-center gap-1.5">
+                    <div class="bg-white rounded-xl p-3 border border-[#F0ABFC] flex flex-col items-center text-center gap-1.5">
                       <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 shrink-0">
-                        <path d="M9 7H27L32 12V38H9V7Z" fill="#F3E8FF" stroke="#6B21A8" stroke-width="1.65" stroke-linejoin="round"/>
-                        <path d="M27 7V12H32" stroke="#6B21A8" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M14 16H26M14 21H26M14 26H21" stroke="#7E22CE" stroke-width="1.55" stroke-linecap="round"/>
-                        <circle cx="33" cy="33" r="7.5" fill="#FEF08A" stroke="#6B21A8" stroke-width="1.65"/>
-                        <path d="M30 33L32.2 35.2L36.5 30.8" stroke="#6B21A8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M9 7H27L32 12V38H9V7Z" fill="#FAE8FF" stroke="#86198F" stroke-width="1.65" stroke-linejoin="round"/>
+                        <path d="M27 7V12H32" stroke="#86198F" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M14 16H26M14 21H26M14 26H21" stroke="#A21CAF" stroke-width="1.55" stroke-linecap="round"/>
+                        <circle cx="33" cy="33" r="7.5" fill="#FEF08A" stroke="#86198F" stroke-width="1.65"/>
+                        <path d="M30 33L32.2 35.2L36.5 30.8" stroke="#86198F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                       </svg>
-                      <div class="num-font font-bold text-xl text-[#7E22CE]">${animatedNumHtml(12, 0, "", "")}</div>
+                      <div class="num-font font-bold text-xl text-[#A21CAF]">${animatedNumHtml(12, 0, "", "")}</div>
                       <div class="text-[12.5px] text-slate-600 leading-snug">Văn kiện hợp tác cấp Thành phố được ký kết</div>
                     </div>
                   </div>
                 </div>
 
-                <div class="rounded-xl p-4 text-white flex items-center gap-3.5 shadow-sm" style="background: linear-gradient(135deg, #9333EA 0%, #6B21A8 100%);">
+                <div class="rounded-xl p-4 text-white flex items-center gap-3.5 shadow-sm" style="background: linear-gradient(135deg, #C026D3 0%, #86198F 100%);">
                   <svg viewBox="0 0 48 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-11 shrink-0">
-                    <rect x="7" y="27" width="6.5" height="10" rx="1.2" fill="#E9D5FF" fill-opacity="0.25" stroke="#FFFFFF" stroke-width="1.6"/>
-                    <rect x="17" y="21" width="6.5" height="16" rx="1.2" fill="#D8B4FE" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="1.6"/>
-                    <rect x="27" y="15" width="6.5" height="22" rx="1.2" fill="#C084FC" fill-opacity="0.34" stroke="#FFFFFF" stroke-width="1.6"/>
-                    <path d="M5 37H37" stroke="#E9D5FF" stroke-width="1.5" stroke-linecap="round"/>
+                    <rect x="7" y="27" width="6.5" height="10" rx="1.2" fill="#FAE8FF" fill-opacity="0.25" stroke="#FFFFFF" stroke-width="1.6"/>
+                    <rect x="17" y="21" width="6.5" height="16" rx="1.2" fill="#F5D0FE" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="1.6"/>
+                    <rect x="27" y="15" width="6.5" height="22" rx="1.2" fill="#F0ABFC" fill-opacity="0.34" stroke="#FFFFFF" stroke-width="1.6"/>
+                    <path d="M5 37H37" stroke="#FAE8FF" stroke-width="1.5" stroke-linecap="round"/>
                     <path d="M8 20L17 13L24 16L34 7" stroke="#FEF08A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M29 7H34V12" stroke="#FEF08A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                     <circle cx="38" cy="31" r="7" fill="#FEF08A" fill-opacity="0.28" stroke="#FEF08A" stroke-width="1.6"/>
                     <text x="38" y="34.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Space Grotesk, sans-serif">$</text>
                   </svg>
                   <div class="min-w-0">
-                    <div class="text-xs font-bold uppercase tracking-wider text-purple-100">Thu hút đầu tư trực tiếp nước ngoài (FDI) năm 2026</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-fuchsia-100">Thu hút đầu tư trực tiếp nước ngoài (FDI) năm 2026</div>
                     <div class="num-font font-bold text-2xl sm:text-3xl leading-tight mt-0.5">${animatedNumHtml(22, 0, "Khoảng ", " tỷ USD")}</div>
                   </div>
                 </div>
@@ -2980,29 +3273,29 @@
             </div>
 
             <!-- Trụ cột 3: Đại hội Thể thao toàn quốc lần thứ X -->
-            <div class="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-4 sm:p-5">
+            <div class="rounded-2xl bg-[#FDF4FF] border border-[#F0ABFC] p-4 sm:p-5">
               <div class="flex items-center justify-center gap-2 mb-3.5">
-                <span class="hidden sm:inline-block flex-1 h-[1px] bg-amber-200"></span>
-                <span class="text-[13.5px] sm:text-[15px] font-extrabold uppercase tracking-wider text-[#92400E] text-center">
+                <span class="hidden sm:inline-block flex-1 h-[1px] bg-fuchsia-200"></span>
+                <span class="text-[13.5px] sm:text-[15px] font-extrabold uppercase tracking-wider text-[#86198F] text-center">
                   Đại hội Thể thao toàn quốc lần thứ X năm 2026
                 </span>
-                <span class="hidden sm:inline-block flex-1 h-[1px] bg-amber-200"></span>
+                <span class="hidden sm:inline-block flex-1 h-[1px] bg-fuchsia-200"></span>
               </div>
 
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-                <!-- Banner Vàng 197 HCV -->
-                <div class="lg:col-span-6 rounded-2xl p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row items-center gap-4" style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 52%, #B45309 100%);">
+                <!-- Banner 197 HCV đồng bộ Fuchsia -->
+                <div class="lg:col-span-6 rounded-2xl p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row items-center gap-4" style="background: linear-gradient(135deg, #D946EF 0%, #A21CAF 52%, #86198F 100%);">
                   <div class="shrink-0 w-20 h-20 flex items-center justify-center">
                     <svg viewBox="0 0 92 84" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
                       <path d="M18 12L19.2 15L22.2 16.2L19.2 17.4L18 20.4L16.8 17.4L13.8 16.2L16.8 15L18 12Z" fill="#FEF08A"/>
                       <path d="M68 10L69 12.5L71.5 13.5L69 14.5L68 17L67 14.5L64.5 13.5L67 12.5L68 10Z" fill="#FEF08A"/>
-                      <path d="M23 15H55V35C55 44.8 48 52 39 52C30 52 23 44.8 23 35V15Z" fill="#FEF08A" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+                      <path d="M23 15H55V35C55 44.8 48 52 39 52C30 52 23 44.8 23 35V15Z" fill="#FAE8FF" fill-opacity="0.24" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
                       <path d="M21 15H57" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-                      <path d="M23 21H14C14 32.5 18.5 39 24.5 39.5" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                      <path d="M55 21H64C64 32.5 59.5 39 53.5 39.5" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M23 21H14C14 32.5 18.5 39 24.5 39.5" stroke="#F5D0FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M55 21H64C64 32.5 59.5 39 53.5 39.5" stroke="#F5D0FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                       <polygon points="39,23 41.1,27.5 46,28.1 42.4,31.5 43.3,36.4 39,34 34.7,36.4 35.6,31.5 32,28.1 36.9,27.5" fill="#FEF08A" stroke="#FFFFFF" stroke-width="1.35" stroke-linejoin="round"/>
-                      <path d="M39 52V63M31 63H47V67H31V63ZM25 67H53V73H25V67Z" fill="#FEF08A" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                      <circle cx="67" cy="60" r="12.5" fill="#FEF08A" fill-opacity="0.32" stroke="#FEF08A" stroke-width="1.8"/>
+                      <path d="M39 52V63M31 63H47V67H31V63ZM25 67H53V73H25V67Z" fill="#FAE8FF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="67" cy="60" r="12.5" fill="#FEF08A" fill-opacity="0.3" stroke="#FEF08A" stroke-width="1.8"/>
                       <text x="67" y="65" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="Space Grotesk, sans-serif">1</text>
                     </svg>
                   </div>
@@ -3010,44 +3303,44 @@
                     <div class="num-font font-bold text-2xl sm:text-3xl leading-tight">
                       ${animatedNumHtml(197, 0, "", " HUY CHƯƠNG VÀNG")}
                     </div>
-                    <div class="mt-2 inline-block rounded-full bg-white/20 border border-white/25 px-3 py-1 text-xs sm:text-[13.5px] text-amber-50">
+                    <div class="mt-2 inline-block rounded-full bg-white/20 border border-white/25 px-3 py-1 text-xs sm:text-[13.5px] text-fuchsia-50">
                       Đoàn thể thao Thành phố đứng đầu toàn đoàn sau 24 năm
                     </div>
                   </div>
                 </div>
 
                 <!-- 76.078 đêm phòng lưu trú -->
-                <div class="lg:col-span-3 rounded-2xl bg-white border border-[#FDE68A] p-4 text-center flex flex-col items-center justify-center">
+                <div class="lg:col-span-3 rounded-2xl bg-white border border-[#F0ABFC] p-4 text-center flex flex-col items-center justify-center">
                   <svg viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-14 h-11 mb-1.5">
-                    <path d="M13 8C10 9 8.5 12.2 9.8 15C11 17.5 14 18.5 16.5 17.2C14.2 17 12.6 15.2 12.4 13C12.2 11 12.6 9.2 13 8Z" fill="#FDE68A" stroke="#92400E" stroke-width="1.35" stroke-linejoin="round"/>
-                    <rect x="16" y="16" width="32" height="29" rx="2.5" fill="#FEF3C7" stroke="#92400E" stroke-width="1.7" stroke-linejoin="round"/>
-                    <rect x="21" y="21" width="4.5" height="4.5" rx="0.8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.3"/>
-                    <rect x="29.7" y="21" width="4.5" height="4.5" rx="0.8" fill="#FDE68A" stroke="#B45309" stroke-width="1.3"/>
-                    <rect x="38.5" y="21" width="4.5" height="4.5" rx="0.8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.3"/>
-                    <rect x="21" y="28.5" width="4.5" height="4.5" rx="0.8" fill="#FDE68A" stroke="#B45309" stroke-width="1.3"/>
-                    <rect x="29.7" y="28.5" width="4.5" height="4.5" rx="0.8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.3"/>
-                    <rect x="38.5" y="28.5" width="4.5" height="4.5" rx="0.8" fill="#FDE68A" stroke="#B45309" stroke-width="1.3"/>
-                    <path d="M28 45V36.5H36V45" fill="#FDE68A" stroke="#92400E" stroke-width="1.55" stroke-linejoin="round"/>
-                    <path d="M10 45H54" stroke="#92400E" stroke-width="1.65" stroke-linecap="round"/>
+                    <path d="M13 8C10 9 8.5 12.2 9.8 15C11 17.5 14 18.5 16.5 17.2C14.2 17 12.6 15.2 12.4 13C12.2 11 12.6 9.2 13 8Z" fill="#FEF08A" stroke="#86198F" stroke-width="1.35" stroke-linejoin="round"/>
+                    <rect x="16" y="16" width="32" height="29" rx="2.5" fill="#FAE8FF" stroke="#86198F" stroke-width="1.7" stroke-linejoin="round"/>
+                    <rect x="21" y="21" width="4.5" height="4.5" rx="0.8" fill="#FFFFFF" stroke="#A21CAF" stroke-width="1.3"/>
+                    <rect x="29.7" y="21" width="4.5" height="4.5" rx="0.8" fill="#F5D0FE" stroke="#A21CAF" stroke-width="1.3"/>
+                    <rect x="38.5" y="21" width="4.5" height="4.5" rx="0.8" fill="#FFFFFF" stroke="#A21CAF" stroke-width="1.3"/>
+                    <rect x="21" y="28.5" width="4.5" height="4.5" rx="0.8" fill="#F5D0FE" stroke="#A21CAF" stroke-width="1.3"/>
+                    <rect x="29.7" y="28.5" width="4.5" height="4.5" rx="0.8" fill="#FFFFFF" stroke="#A21CAF" stroke-width="1.3"/>
+                    <rect x="38.5" y="28.5" width="4.5" height="4.5" rx="0.8" fill="#F5D0FE" stroke="#A21CAF" stroke-width="1.3"/>
+                    <path d="M28 45V36.5H36V45" fill="#F5D0FE" stroke="#86198F" stroke-width="1.55" stroke-linejoin="round"/>
+                    <path d="M10 45H54" stroke="#86198F" stroke-width="1.65" stroke-linecap="round"/>
                   </svg>
-                  <div class="num-font font-bold text-xl sm:text-2xl text-[#A16207]">
+                  <div class="num-font font-bold text-xl sm:text-2xl text-[#A21CAF]">
                     ${animatedNumHtml(76078, 0, "≈ ", "")}
                   </div>
                   <div class="text-[13px] text-slate-700 mt-1 leading-snug">Đêm phòng lưu trú</div>
                 </div>
 
                 <!-- 148 tỷ đồng chi tiêu trực tiếp -->
-                <div class="lg:col-span-3 rounded-2xl bg-white border border-[#FDE68A] p-4 text-center flex flex-col items-center justify-center">
+                <div class="lg:col-span-3 rounded-2xl bg-white border border-[#F0ABFC] p-4 text-center flex flex-col items-center justify-center">
                   <svg viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-14 h-11 mb-1.5">
-                    <path d="M9 19L20 11L29 15.5L43 7" stroke="#D97706" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M37.5 7H43V12.5" stroke="#D97706" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-                    <ellipse cx="19" cy="27" rx="9" ry="3.4" fill="#FDE68A" stroke="#92400E" stroke-width="1.6"/>
-                    <path d="M10 27V33.5C10 35.3 14 36.8 19 36.8C24 36.8 28 35.3 28 33.5V27" fill="#FEF3C7" stroke="#92400E" stroke-width="1.6"/>
-                    <path d="M10 33.5V40C10 41.8 14 43.3 19 43.3C24 43.3 28 41.8 28 40V33.5" fill="#FDE68A" stroke="#92400E" stroke-width="1.6"/>
-                    <rect x="30" y="25" width="25" height="17" rx="2.8" fill="#FEF3C7" stroke="#92400E" stroke-width="1.7" stroke-linejoin="round"/>
-                    <text x="42.5" y="37" text-anchor="middle" fill="#92400E" font-size="11" font-weight="800" font-family="Be Vietnam Pro, sans-serif">₫</text>
+                    <path d="M9 19L20 11L29 15.5L43 7" stroke="#A21CAF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M37.5 7H43V12.5" stroke="#A21CAF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+                    <ellipse cx="19" cy="27" rx="9" ry="3.4" fill="#F5D0FE" stroke="#86198F" stroke-width="1.6"/>
+                    <path d="M10 27V33.5C10 35.3 14 36.8 19 36.8C24 36.8 28 35.3 28 33.5V27" fill="#FAE8FF" stroke="#86198F" stroke-width="1.6"/>
+                    <path d="M10 33.5V40C10 41.8 14 43.3 19 43.3C24 43.3 28 41.8 28 40V33.5" fill="#F5D0FE" stroke="#86198F" stroke-width="1.6"/>
+                    <rect x="30" y="25" width="25" height="17" rx="2.8" fill="#FAE8FF" stroke="#86198F" stroke-width="1.7" stroke-linejoin="round"/>
+                    <text x="42.5" y="37" text-anchor="middle" fill="#86198F" font-size="11" font-weight="800" font-family="Be Vietnam Pro, sans-serif">₫</text>
                   </svg>
-                  <div class="num-font font-bold text-xl sm:text-2xl text-[#A16207]">
+                  <div class="num-font font-bold text-xl sm:text-2xl text-[#A21CAF]">
                     ${animatedNumHtml(148, 0, "≈ ", " tỷ đồng")}
                   </div>
                   <div class="text-[13px] text-slate-700 mt-1 leading-snug">Chi tiêu trực tiếp của các đoàn và khán giả ngoại tỉnh</div>
@@ -3259,40 +3552,27 @@
         };
       }
 
-      // DẤU ẤN 10: Chữ chuẩn đọc max-w-4xl -> Info 3 trụ cột -> Hero 21:9 Full-bleed + Sports/Travel Bento Grid (1 lớn trái + 2x2 phải)
+      // DẤU ẤN 10: Chữ chuẩn đọc max-w-4xl -> Info 3 trụ cột -> Bento Grid 5 ảnh (1 lớn trái + 2x2 phải) trong max-w-7xl
       if (m.num === "10") {
-        const heroTravelPhoto = photos[0] || null;
-        const bentoLeadPhoto = photos[1] || null;
-        const bentoGridPhotos = photos.slice(2, 6);
-        const fullBleedHtml = photos.length ? `
-          <div class="reveal w-full px-0 sm:px-3 lg:px-4 mt-8 space-y-4">
-            ${heroTravelPhoto ? buildPhotoCard(
-              heroTravelPhoto,
-              m.num,
-              0,
-              "aspect-[16/9] lg:aspect-[21/9]",
-              "rounded-none sm:rounded-2xl",
-              "px-4 py-3 sm:py-3.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white shrink-0"
-            ) : ""}
-            ${bentoLeadPhoto ? `
-              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-                  <div class="lg:col-span-6 flex flex-col">
-                    ${buildPhotoCard(bentoLeadPhoto, m.num, 1, "aspect-[16/11] lg:aspect-auto lg:flex-1", "h-full")}
-                  </div>
-                  <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                    ${bentoGridPhotos.map((p, gIdx) => buildPhotoCard(
-                      p,
-                      m.num,
-                      gIdx + 2,
-                      "aspect-[4/3]",
-                      "h-full",
-                      "px-3 py-2.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
-                    )).join("")}
-                  </div>
-                </div>
+        const bentoLeadPhoto = photos[0] || null;
+        const bentoGridPhotos = photos.slice(1, 5);
+        const bentoGalleryHtml = bentoLeadPhoto ? `
+          <div class="reveal mt-7">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+              <div class="lg:col-span-6 flex flex-col">
+                ${buildPhotoCard(bentoLeadPhoto, m.num, 0, "aspect-[16/11] lg:aspect-auto lg:flex-1", "h-full")}
               </div>
-            ` : ""}
+              <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                ${bentoGridPhotos.map((p, gIdx) => buildPhotoCard(
+                  p,
+                  m.num,
+                  gIdx + 1,
+                  "aspect-[4/3]",
+                  "h-full",
+                  "px-3 py-2.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                )).join("")}
+              </div>
+            </div>
           </div>
         ` : "";
         return {
@@ -3303,8 +3583,8 @@
             <div class="reveal">
               ${buildDataWidget(m)}
             </div>
-          `,
-          fullBleedHtml
+            ${bentoGalleryHtml}
+          `
         };
       }
 
@@ -3986,6 +4266,9 @@
     function bootPage() {
       renderPage();
       initAutoCarousels();
+      initSpotlightAutoplay();
+      initFilmstripAutoplay();
+      initAccordionAutoplay();
       initObservers();
       const heroBg = document.getElementById("hero-bg-img");
       if (heroBg && heroBg.complete && heroBg.naturalWidth === 0) {
