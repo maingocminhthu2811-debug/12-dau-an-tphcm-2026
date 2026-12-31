@@ -670,7 +670,7 @@
       -webkit-transition: flex-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1), flex-basis 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
     }
     .accordion-panel.is-active {
-      flex: 2.6 1 0%;
+      flex: 3.2 1 0%;
     }
     .accordion-panel .accordion-caption-bar {
       opacity: 0;
@@ -807,7 +807,7 @@
         <div class="w-1.5 sm:w-2 rounded-full bg-[#D91E2A] shrink-0" style="background-color:#D91E2A;"></div>
         <div class="space-y-5">
           <p class="text-[19px] sm:text-[21px] leading-[1.85] font-normal text-slate-800" style="color:#1E293B;text-wrap: pretty;">
-            UBND TPHCM vừa công bố 10 dấu ấn nổi bật của TPHCM năm 2026 với những ý nghĩa đặc biệt, ghi nhận nhiều sự kiện quan trọng trong quá trình phát triển của Thành phố. 10 dấu ấn này đánh dấu những bước chuyển mang tính đột phá, toàn diện trên các lĩnh vực chính trị, kinh tế, xã hội, văn hóa, khoa học, quốc phòng, an ninh và đối ngoại.
+            Năm 2026 ghi dấu bước chuyển quan trọng của TPHCM trên chặng đường phát triển mới. Tròn 50 năm vinh dự mang tên Chủ tịch Hồ Chí Minh, Thành phố tiếp tục phát huy truyền thống năng động, sáng tạo, nghĩa tình, khơi thông nguồn lực, kiến tạo thể chế, mở rộng không gian phát triển và từng bước định hình tầm vóc siêu đô thị. Nhân dịp năm mới 2027, Báo SGGP trân trọng giới thiệu 10 dấu ấn nổi bật của thành phố năm 2026 vừa được UBND TPHCM công bố.
           </p>
         </div>
       </div>
@@ -909,26 +909,50 @@
     function handleImgFallback(img, encodedFile, id, isFull, encodedAltFile) {
       const stage = img.dataset.stage || "0";
       const width = isFull ? ASSET_CONFIG.FULL_WIDTH : ASSET_CONFIG.GRID_WIDTH;
+      const altCandidates = encodedAltFile
+        ? decodeURIComponent(encodedAltFile).split("|").map(s => s.trim()).filter(Boolean)
+        : [];
 
       if (stage === "0" && encodedFile) {
         img.dataset.stage = "1";
         img.src = `${ASSET_CONFIG.ALT_DIR}${encodedFile}`;
-      } else if (stage === "1" && encodedAltFile) {
-        img.dataset.stage = "1b";
-        img.src = `${ASSET_CONFIG.PRIMARY_DIR}${encodedAltFile}`;
-      } else if (stage === "1b" && encodedAltFile) {
+        return;
+      }
+
+      if (stage === "1" && altCandidates.length > 0) {
+        img.dataset.stage = "alt_p_0";
+        img.src = `${ASSET_CONFIG.PRIMARY_DIR}${encodeURIComponent(altCandidates[0])}`;
+        return;
+      }
+
+      if (stage.startsWith("alt_p_")) {
+        const idx = parseInt(stage.slice(6), 10) || 0;
+        img.dataset.stage = `alt_a_${idx}`;
+        img.src = `${ASSET_CONFIG.ALT_DIR}${encodeURIComponent(altCandidates[idx])}`;
+        return;
+      }
+
+      if (stage.startsWith("alt_a_")) {
+        const idx = parseInt(stage.slice(6), 10) || 0;
+        if (idx + 1 < altCandidates.length) {
+          img.dataset.stage = `alt_p_${idx + 1}`;
+          img.src = `${ASSET_CONFIG.PRIMARY_DIR}${encodeURIComponent(altCandidates[idx + 1])}`;
+          return;
+        }
         img.dataset.stage = "2";
-        img.src = `${ASSET_CONFIG.ALT_DIR}${encodedAltFile}`;
-      } else if ((stage === "1" || stage === "2") && id) {
+      }
+
+      const nextStage = img.dataset.stage || stage;
+      if ((nextStage === "1" || nextStage === "2") && id) {
         img.dataset.stage = "3";
         img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${width}`;
-      } else if (stage === "3" && id) {
+      } else if (nextStage === "3" && id) {
         img.dataset.stage = "4";
         img.src = `https://lh3.googleusercontent.com/d/${id}=w${width}`;
       } else {
         img.onerror = null;
         img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="20" font-weight="600">TPHCM 2026 · Ảnh: HOÀNG TRIỀU</text></svg>'
+          '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="20" font-weight="600">10 Dấu ấn nổi bật TPHCM 2026</text></svg>'
         );
         notifyIframeResize();
       }
@@ -972,33 +996,34 @@
       {
         num: "01",
         id: "dau-an-01",
-        short: "50 năm thành phố vinh dự mang tên Bác",
+        short: "50 năm Thành phố vinh dự mang tên Bác",
         layout: "editorial",
         accent: "#D91E2A",
         accentDark: "#991B1B",
         tintBg: "#FEF2F2",
         bgGradient: "linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 100%)",
-        titleMain: "50 năm thành phố vinh dự mang tên Bác",
+        titleMain: "50 năm Thành phố vinh dự mang tên Bác",
         titleSub: "Tự hào truyền thống, vững bước tương lai",
         hideKpiTitle: true,
         highlightIdxs: [2],
         kpis: [],
         paragraphs: [
           "Ngày 2-7-2026 đánh dấu tròn 50 năm kể từ khi Quốc hội khóa VI quyết định đặt tên Thành phố Sài Gòn - Gia Định là Thành phố Hồ Chí Minh. Các hoạt động kỷ niệm là dịp nhìn lại chặng đường phát triển, bồi đắp niềm tự hào và trách nhiệm xây dựng Thành phố mang tên Bác.",
-          "Nửa thế kỷ qua, TPHCM phát huy truyền thống cách mạng, tinh thần năng động, sáng tạo, từng bước vượt qua khó khăn, giữ vai trò trung tâm kinh tế lớn của cả nước. Sau hợp nhất, thành phố có không gian phát triển rộng hơn, tạo thêm điều kiện kết nối đô thị, công nghiệp, cảng biển, dịch vụ và khoa học công nghệ.",
-          "Từ những bước đi đổi mới cơ chế sản xuất, kinh doanh trước năm 1986 đến việc hình thành Khu chế xuất Tân Thuận năm 1991 và phát triển các khu công nghệ cao, TPHCM đã đóng góp nhiều kinh nghiệm thực tiễn cho quá trình đổi mới của đất nước. Năm 2026, GRDP thành phố sau hợp nhất ước tăng 10,12%.",
-          "Cùng với phát triển kinh tế, thành phố chú trọng chăm lo đời sống người dân thông qua các chương trình giảm nghèo, nhà tình nghĩa, an sinh xã hội, giáo dục và y tế. Nhiều mô hình đã được nghiên cứu, vận dụng tại các địa phương khác.",
-          "Dịp kỷ niệm 50 năm, thành phố tổ chức lễ kỷ niệm, các chương trình nghệ thuật, triển lãm tư liệu lịch sử và hoạt động cộng đồng; hệ thống MTTQ triển khai 331 công trình, phần việc chào mừng. Các hoạt động hướng vào giáo dục truyền thống và những việc làm thiết thực cho người dân.",
+          "Nửa thế kỷ qua, TPHCM phát huy truyền thống cách mạng, tinh thần năng động, sáng tạo, từng bước vượt qua khó khăn, giữ vai trò trung tâm kinh tế lớn của cả nước. Sau hợp nhất, Thành phố có không gian phát triển rộng hơn, tạo thêm điều kiện kết nối đô thị, công nghiệp, cảng biển, dịch vụ và khoa học công nghệ.",
+          "Từ những bước đi đổi mới cơ chế sản xuất, kinh doanh trước năm 1986 đến việc hình thành Khu chế xuất Tân Thuận năm 1991 và phát triển các khu công nghệ cao, TPHCM đã đóng góp nhiều kinh nghiệm thực tiễn cho quá trình đổi mới của đất nước. Năm 2026, GRDP Thành phố sau hợp nhất ước tăng 10,12%.",
+          "Cùng với phát triển kinh tế, Thành phố chú trọng chăm lo đời sống người dân thông qua các chương trình giảm nghèo, nhà tình nghĩa, an sinh xã hội, giáo dục và y tế. Nhiều mô hình đã được nghiên cứu, vận dụng tại các địa phương khác.",
+          "Dịp kỷ niệm 50 năm, Thành phố tổ chức lễ kỷ niệm, các chương trình nghệ thuật, triển lãm tư liệu lịch sử và hoạt động cộng đồng; hệ thống Mặt trận Tổ quốc triển khai 331 công trình, phần việc chào mừng. Các hoạt động hướng vào giáo dục truyền thống và những việc làm thiết thực cho người dân.",
           "Năm 2026, TPHCM tiếp tục mở rộng quan hệ giao thương, thu hút đầu tư quốc tế, đồng thời triển khai những công trình và cơ chế mới phục vụ phát triển. Các kết quả kinh tế cụ thể được thể hiện ở dấu ấn về tăng trưởng, ngân sách và đầu tư công.",
-          "Sau 50 năm mang tên Chủ tịch Hồ Chí Minh, thành phố tiếp tục phát huy truyền thống đoàn kết, năng động, sáng tạo, nghĩa tình, phấn đấu phát triển văn minh, hiện đại, nâng cao chất lượng sống của người dân. Một hành trình nỗ lực phát triển bền vững xứng đáng với tên gọi thiêng liêng Hồ Chí Minh."
+          "Sau 50 năm mang tên Chủ tịch Hồ Chí Minh, Thành phố tiếp tục phát huy truyền thống đoàn kết, năng động, sáng tạo, nghĩa tình, phấn đấu phát triển văn minh, hiện đại, nâng cao chất lượng sống của người dân. Một hành trình nỗ lực phát triển bền vững xứng đáng với tên gọi thiêng liêng Hồ Chí Minh."
         ],
         inlinePhotos: [
           { id: "", file: "01_phao_hoa_c9f25100.webp", altFile: "01 phao hoa.webp", caption: "" }
         ],
         photos: [
-          { id: "", file: "b10-h-4158-50.jpg_4b7682d5.webp", altFile: "b10-h-4158-50.webp", caption: "Tại Kỳ họp thứ nhất, Quốc hội khóa VI (họp từ ngày 24-6 đến 3-7-1976), Quốc hội đã quyết định chính thức đặt tên Thành phố Sài Gòn - Gia Định là Thành phố Hồ Chí Minh. Ảnh: TTXVN" },
-          { id: "", file: "rop-co-hoa-1-2058-6465.webp", altFile: "rop-co-hoa-1-2058-6465.webp", caption: "Công viên Tượng đài Chủ tịch Hồ Chí Minh, đường Nguyễn Huệ, phường Sài Gòn, TPHCM." },
-          { id: "", file: "2aoboqhwdnco9om8bplzzzwigk3wcb6qzlwu2mby-5818-315.webp", altFile: "2aoboqhwdnco9om8bplzzzwigk3wcb6qzlwu2mby-5818-315.webp", caption: "Lễ kỷ niệm 50 năm Ngày Thành phố Sài Gòn - Gia Định vinh dự mang tên Chủ tịch Hồ Chí Minh (2-7-1976 – 2-7-2026) diễn ra tại Hội trường Thống nhất. Ảnh: VIỆT DŨNG" }
+          { id: "", file: "b10-h-4158-50.jpg_4b7682d5.webp", altFile: "b10-h-4158-50.webp", caption: "Tại kỳ họp thứ nhất, Quốc hội khóa VI đã thông qua Nghị quyết về tên nước, Quốc kỳ, Quốc huy, Quốc ca và tổ chức nhà nước (năm 1976). Ảnh: TTXVN" },
+          { id: "", file: "rop-co-hoa-1-2058-6465.webp", altFile: "rop-co-hoa-1-2058-6465.jpg.webp", caption: "Công viên Tượng đài Chủ tịch Hồ Chí Minh, đường Nguyễn Huệ, phường Sài Gòn, TPHCM." },
+          { id: "", file: "2aoboqhwdnco9om8bplzzzwigk3wcb6qzlwu2mby-5818-315.webp", altFile: "2aoboqhwdnco9om8bplzzzwigk3wcb6qzlwu2mby-5818-315.jpg.webp", caption: "Lễ kỷ niệm 50 năm Ngày Thành phố Sài Gòn - Gia Định vinh dự mang tên Chủ tịch Hồ Chí Minh (2-7-1976 – 2-7-2026) diễn ra tại Hội trường Thống nhất. Ảnh: VIỆT DŨNG" },
+          { id: "", file: "1-2_f19b11cf.webp", altFile: "1-2.webp|1-2.jpg", caption: "Chương trình nghệ thuật TPHCM sáng mãi tên Người nhân Lễ kỷ niệm 50 năm Ngày Thành phố Sài Gòn - Gia Định vinh dự mang tên Chủ tịch Hồ Chí Minh. Ảnh: VIỆT DŨNG" }
         ]
       },
       {
@@ -1016,10 +1041,10 @@
         kpis: [],
         paragraphs: [
           "Ngày 24-8-2026, Quốc hội khóa XVI thông qua Luật Phát triển đô thị số 18/2026/QH16, gồm 5 chương, 66 điều, có hiệu lực từ ngày 1-10-2026. Luật tạo khuôn khổ pháp lý cho các cơ chế, chính sách phát triển đặc thù của TPHCM, nâng tính chủ động và trách nhiệm trong tổ chức thực hiện.",
-          "Chủ trương xây dựng Luật gắn với Nghị quyết số 09-NQ/TW ngày 19-5-2026 của Bộ Chính trị về xây dựng và phát triển TPHCM trong kỷ nguyên mới. Trong quá trình xây dựng Luật, thành phố phối hợp các bộ, ngành Trung ương tổng kết thực tiễn, xác định vướng mắc về thể chế, quy hoạch, đầu tư và quản trị đô thị để đề xuất chính sách phù hợp.",
+          "Chủ trương xây dựng Luật gắn với Nghị quyết số 09-NQ/TW ngày 19-5-2026 của Bộ Chính trị về xây dựng và phát triển TPHCM trong kỷ nguyên mới. Trong quá trình xây dựng Luật, Thành phố phối hợp các bộ, ngành Trung ương tổng kết thực tiễn, xác định vướng mắc về thể chế, quy hoạch, đầu tư và quản trị đô thị để đề xuất chính sách phù hợp.",
           "Các nhóm chính sách trong Luật liên quan đến quản trị đô thị, quy hoạch, phát triển giao thông công cộng theo định hướng TOD, tài chính - ngân sách, khoa học công nghệ, kinh tế biển, khu thương mại tự do, giáo dục, y tế, văn hóa và an sinh xã hội. Việc vận dụng cơ chế mới phải đúng phạm vi, điều kiện, trình tự và thẩm quyền luật định, gắn phân cấp, phân quyền với giám sát và trách nhiệm giải trình.",
-          "Tính đến kỳ họp thứ tám ngày 9-12-2026, HĐND Thành phố đã ban hành 92 nghị quyết triển khai thi hành Luật Phát triển đô thị. Đây là bước cụ thể hóa quan trọng để các cơ quan, địa phương tổ chức thực hiện các chính sách, tạo cơ sở tháo gỡ vướng mắc và huy động nguồn lực phát triển.",
-          "Giá trị của đột phá thể chế được đo bằng kết quả thực thi: Thủ tục được giải quyết thuận lợi hơn, nguồn lực được sử dụng hiệu quả hơn, các công trình và chính sách sớm đi vào cuộc sống. Thành phố tiếp tục rà soát, giám sát việc triển khai để quyền chủ động mới gắn với trách nhiệm phục vụ người dân và doanh nghiệp."
+          "Tính đến kỳ họp thứ tám ngày 9-12-2026, HĐND Thành phố đã ban hành 92 nghị quyết VBQPPL triển khai thi hành Luật Phát triển đô thị. Đây là bước cụ thể hóa quan trọng để các cơ quan, địa phương tổ chức thực hiện các chính sách, tạo cơ sở tháo gỡ vướng mắc và huy động nguồn lực phát triển.",
+          "Giá trị của đột phá thể chế được đo bằng kết quả thực thi: thủ tục được giải quyết thuận lợi hơn, nguồn lực được sử dụng hiệu quả hơn, các công trình và chính sách sớm đi vào cuộc sống. Thành phố tiếp tục rà soát, giám sát việc triển khai để quyền chủ động mới gắn với trách nhiệm phục vụ người dân và doanh nghiệp."
         ],
         photos: [
           { id: "", file: "luat_phat_trien_do_thi_1333f30e.webp", objectPosition: "50% 25%", caption: "Ngày 24-8-2026, tại Kỳ họp không thường lệ, Quốc hội khóa XVI đã thông qua Luật Phát triển đô thị, tạo khuôn khổ pháp lý cho các cơ chế, chính sách phát triển đặc thù của TPHCM. Ảnh: QUANG PHÚC" },
@@ -1031,22 +1056,23 @@
       {
         num: "03",
         id: "dau-an-03",
-        short: "Thúc đẩy tăng trưởng kinh tế, tạo nguồn lực phát triển",
+        short: "Đột phá tăng trưởng kinh tế, tạo nguồn lực phát triển",
         layout: "data",
         accent: "#EA580C",
         accentDark: "#9A3412",
         tintBg: "#FFF7ED",
         bgGradient: "linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 100%)",
-        titleMain: "Thúc đẩy tăng trưởng kinh tế",
-        titleSub: "Tạo nguồn lực phát triển thành phố",
+        titleMain: "Đột phá tăng trưởng kinh tế",
+        titleSub: "Tạo nguồn lực phát triển Thành phố",
         highlightIdxs: [],
         paragraphs: [
-          "Năm 2026, GRDP TPHCM ước tăng 10,12%; thu ngân sách nhà nước trên địa bàn ước đạt 1.000.109 tỷ đồng, cao hơn 196.609 tỷ đồng, tương đương 24,47% so với dự toán Trung ương giao.",
-          "Cùng với tăng trưởng và thu ngân sách, thành phố đẩy nhanh giải ngân vốn đầu tư công. Đến hết ngày 25-12-2026, số vốn đã giải ngân vượt 131.145 tỷ đồng, đạt 88,9% kế hoạch, kết quả phản ánh nỗ lực tháo gỡ vướng mắc về thủ tục, mặt bằng và tổ chức thực hiện dự án.",
-          "Ba kết quả về tăng trưởng GRDP, thu ngân sách và giải ngân đầu tư công có quan hệ chặt chẽ trong việc tạo lập, huy động và đưa nguồn lực vào phát triển. Nguồn thu tạo dư địa cho đầu tư, các khoản vốn được giải ngân góp phần đẩy nhanh công trình giao thông, hạ tầng và các dự án dân sinh theo tiến độ thực hiện. Điểm quan trọng là sử dụng nguồn lực hiệu quả, đưa các công trình vào khai thác đúng tiến độ, tạo điều kiện phát triển sản xuất, kinh doanh và cải thiện dịch vụ công. Đây là yêu cầu xuyên suốt để kết quả tăng trưởng mang lại lợi ích thiết thực cho người dân thành phố."
+          "Năm 2026, GRDP TPHCM ước tăng 10,12%; thu ngân sách nhà nước trên địa bàn ước đạt 1.000.109 tỷ đồng, cao hơn 196.609 tỷ đồng, tương đương 24,47% so với dự toán Trung ương giao. Đây là số liệu ước thực hiện cả năm, cần được phân biệt với kết quả quyết toán ngân sách.",
+          "Cùng với tăng trưởng và thu ngân sách, Thành phố đẩy nhanh giải ngân vốn đầu tư công. Đến hết ngày 25-12-2026, số vốn đã giải ngân vượt 131.145 tỷ đồng, đạt 88,9% kế hoạch, kết quả phản ánh nỗ lực tháo gỡ vướng mắc về thủ tục, mặt bằng và tổ chức thực hiện dự án.",
+          "Ba kết quả về tăng trưởng GRDP, thu ngân sách và giải ngân đầu tư công có quan hệ chặt chẽ trong việc tạo lập, huy động và đưa nguồn lực vào phát triển. Nguồn thu tạo dư địa cho đầu tư, các khoản vốn được giải ngân góp phần đẩy nhanh công trình giao thông, hạ tầng và các dự án dân sinh theo tiến độ thực hiện. Điểm quan trọng là sử dụng nguồn lực hiệu quả, đưa các công trình vào khai thác đúng tiến độ, tạo điều kiện phát triển sản xuất, kinh doanh và cải thiện dịch vụ công. Đây là yêu cầu xuyên suốt để kết quả tăng trưởng mang lại lợi ích thiết thực cho người dân Thành phố."
         ],
         photos: [
           { id: "", file: "Đơn vị chủ nhà TPHCM 1.webp", objectPosition: "50% 25%", caption: "Đông đảo người dân và du khách tham quan, mua sắm tại không gian OCOP TPHCM (từ ngày 3 đến ngày 6-12) trên Phố đi bộ Nguyễn Huệ. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "3-2_d09c0aae.webp", altFile: "3-2.webp|3-2.jpg", objectPosition: "50% 18%", caption: "Công nhân làm việc trong dây chuyền sản xuất của Công ty cổ phần Tôn Đông Á, Khu công nghiệp Đồng An 2, TPHCM. Ảnh: HOÀNG HÙNG" },
           { id: "", file: "Sản xuất5.webp", caption: "Dây chuyền sản xuất công nghiệp hiện đại hoạt động nhộn nhịp tại TPHCM. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "HB198676_Original.webp", caption: "Bốc xếp hàng hóa xuất nhập khẩu tại Cảng Tân Cảng – Cái Mép Thị Vải (phường Tân Phước, TPHCM). Ảnh: HOÀNG HÙNG" }
         ]
@@ -1065,10 +1091,10 @@
         highlightIdxs: [2],
         paragraphs: [
           "Chiến dịch 500 ngày đêm tìm kiếm, quy tập và xác định danh tính hài cốt liệt sĩ tại TPHCM, nổi bật là công tác tìm kiếm ở Công viên Lê Thị Riêng, được triển khai thận trọng, kết hợp đối chiếu hồ sơ, tư liệu lịch sử, thông tin nhân chứng và ứng dụng khoa học công nghệ. Công việc thể hiện trách nhiệm tiếp tục tìm kiếm, xác định danh tính những người đã hy sinh vì Tổ quốc.",
-          "Tính từ ngày 23-6 đến hết ngày 14-12-2026, lực lượng chức năng đã tìm kiếm, quy tập 1.247 hài cốt liệt sĩ tại Công viên Lê Thị Riêng, trong đó 389 trường hợp có di vật. Ngày 14-10, thành phố tổ chức trọng thể lễ truy điệu và an táng đợt đầu 731 hài cốt liệt sĩ tại Nghĩa trang Liệt sĩ Thành phố. Công tác tìm kiếm đợt tiếp theo vẫn được triển khai.",
+          "Tính từ ngày 23-6 đến hết ngày 14-12-2026, lực lượng chức năng đã tìm kiếm, quy tập 1.247 hài cốt liệt sĩ tại Công viên Lê Thị Riêng, trong đó 389 trường hợp có di vật. Ngày 14-10, Thành phố tổ chức trọng thể lễ truy điệu và an táng đợt đầu 731 hài cốt liệt sĩ tại Nghĩa trang Liệt sĩ Thành phố. Công tác tìm kiếm đợt tiếp theo vẫn được triển khai.",
           "Hình ảnh người dân đứng dọc hai bên đường, thành kính tiễn đưa các liệt sĩ từ Công viên Lê Thị Riêng về nơi an nghỉ, để lại xúc động sâu sắc. Sự đồng hành của thân nhân, nhân chứng và cộng đồng góp phần nối tiếp đạo lý “Uống nước nhớ nguồn” bằng những việc làm cụ thể.",
-          "Cùng với công tác tìm kiếm, thành phố triển khai lấy mẫu ADN tại 18/18 nghĩa trang liệt sĩ. Chuyến vận chuyển 7.104 mẫu sinh phẩm đến Hà Nội ngày 21-8-2026 là một bước trong công tác giám định, xây dựng cơ sở dữ liệu phục vụ xác định danh tính; số mẫu vận chuyển không đồng nghĩa với số hài cốt đã xác định được danh tính.",
-          "Hành trình tri ân tiếp tục được thực hiện, thể hiện trách nhiệm với lịch sử, sự trân trọng đối với các liệt sĩ và tình cảm nghĩa tình của Đảng bộ, chính quyền, nhân dân Thành phố."
+          "Cùng với công tác tìm kiếm, Thành phố triển khai lấy mẫu ADN tại 18/18 nghĩa trang liệt sĩ. Chuyến vận chuyển 7.104 mẫu sinh phẩm đến Hà Nội ngày 21-8-2026 là một bước trong công tác giám định, xây dựng cơ sở dữ liệu phục vụ xác định danh tính; số mẫu vận chuyển không đồng nghĩa với số hài cốt đã xác định được danh tính.",
+          "Hành trình tri ân tiếp tục được thực hiện, thể hiện trách nhiệm với lịch sử, sự trân trọng đối với các liệt sĩ và tình cảm nghĩa tình của Đảng bộ, chính quyền, Nhân dân Thành phố."
         ],
         photos: [
           { id: "", file: "Người dân 1-1.webp", altFile: "Người dân 3.webp", caption: "Người dân thành kính cầm hoa trắng tiễn đưa các Anh hùng liệt sĩ trước Công viên Lê Thị Riêng. Ảnh: HOÀNG TRIỀU" },
@@ -1089,10 +1115,12 @@
         titleSub: "Định hình siêu đô thị đa cực, đa trung tâm",
         highlightIdxs: [],
         paragraphs: [
-          "Ngày 23-11-2026, TPHCM công bố Quy hoạch tổng thể thời kỳ 2025-2050, tầm nhìn 100 năm. Quy hoạch xác lập định hướng tổ chức không gian phát triển thống nhất sau hợp nhất, làm cơ sở cho các quy hoạch, dự án và kế hoạch triển khai tiếp theo.",
-          "Quy hoạch ưu tiên kết nối các khu vực bằng giao thông đa phương thức, hệ thống giao thông công cộng sức chở lớn, hạ tầng xanh và thích ứng với biến đổi khí hậu. Việc bố trí nhà ở, trường học, bệnh viện, công viên, nơi làm việc và không gian sinh hoạt cộng đồng trong từng khu vực sẽ được cụ thể hóa ở các bước quy hoạch và đầu tư tiếp theo. Tầm nhìn dài hạn hướng đến phân bố hợp lý dân cư, việc làm và dịch vụ, nâng cao chất lượng sống người dân thành phố."
+          "Ngày 23-11-2026, TPHCM công bố Quy hoạch tổng thể thời kỳ 2025-2050, tầm nhìn 100 năm, được UBND Thành phố phê duyệt tại Quyết định số 7308/QĐ-UBND ngày 31-10-2026. Quy hoạch xác lập định hướng tổ chức không gian phát triển thống nhất sau hợp nhất, làm cơ sở cho các quy hoạch, dự án và kế hoạch triển khai tiếp theo.",
+          "Trên diện tích 6.772,59 km², Thành phố được định hướng theo mô hình siêu đô thị đa cực, đa trung tâm, đa tầng, gồm 5 cực động lực, 5 hệ liên kết chiến lược, 5 trung tâm vệ tinh và 10 vùng quản trị phát triển. Dân số đến năm 2050 được dự báo hơn 27 triệu người.",
+          "Quy hoạch ưu tiên kết nối các khu vực bằng giao thông đa phương thức, hệ thống giao thông công cộng sức chở lớn, hạ tầng xanh và thích ứng với biến đổi khí hậu. Việc bố trí nhà ở, trường học, bệnh viện, công viên, nơi làm việc và không gian sinh hoạt cộng đồng trong từng khu vực sẽ được cụ thể hóa ở các bước quy hoạch và đầu tư tiếp theo. Tầm nhìn dài hạn hướng đến phân bố hợp lý dân cư, việc làm và dịch vụ, nâng cao chất lượng sống người dân Thành phố."
         ],
         photos: [
+          { id: "", file: "5-2_5c335723.webp", altFile: "5-2.webp|5-2.jpg", objectPosition: "50% 42%", caption: "Không gian đô thị hiện đại của TPHCM trong kỷ nguyên phát triển mới. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Đoàn văn nghệ sĩ 6.webp", caption: "Góc nhìn toàn cảnh không gian trưng bày định hướng siêu đô thị đa cực, đa trung tâm. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Đoàn văn nghệ sĩ 1.webp", objectPosition: "50% 20%", caption: "Các đoàn khách tham quan triển lãm Quy hoạch tổng thể TPHCM thời kỳ 2025-2050, tầm nhìn 100 năm. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Đoàn văn nghệ sĩ 2.webp", objectPosition: "50% 25%", caption: "Đoàn văn nghệ sĩ TPHCM tìm hiểu các phân khu chức năng và hạ tầng kết nối trong quy hoạch mới. Ảnh: HOÀNG TRIỀU" }
@@ -1101,13 +1129,13 @@
       {
         num: "06",
         id: "dau-an-06",
-        short: "Đầu tư hạ tầng chiến lược và hướng biển",
+        short: "Đột phá hạ tầng chiến lược và hướng biển",
         layout: "editorial",
         accent: "#0284C7",
         accentDark: "#075985",
         tintBg: "#F0F9FF",
         bgGradient: "linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%)",
-        titleMain: "Đầu tư hạ tầng chiến lược",
+        titleMain: "Đột phá hạ tầng chiến lược",
         titleSub: "Kết nối liên vùng, mở rộng không gian phát triển hướng biển",
         highlightIdxs: [1],
         kpis: [],
@@ -1121,14 +1149,16 @@
           { tag: "Kinh tế biển", name: "Khu Thương mại tự do TPHCM gắn với cảng Cái Mép Hạ" }
         ],
         paragraphs: [
-          "Năm 2026, TPHCM khởi công, triển khai nhiều dự án hạ tầng quan trọng, trong đó có đường vượt biển Cần Giờ - Vũng Tàu, tuyến chính cao tốc TPHCM - Mộc Bài, cao tốc đô thị Hồ Tràm - Cảng hàng không quốc tế Long Thành, cầu đường Bình Tiên và các dự án liên quan đến Vành đai 4. Những công trình ở các giai đoạn chuẩn bị, khởi công và thi công khác nhau được triển khai nhằm tăng kết nối giữa các khu vực của thành phố và liên vùng.",
-          "Thành phố đồng thời triển khai các dự án mở rộng quốc lộ, nút giao và các trục đường kết nối cảng biển, khu công nghiệp, đô thị. Việc huy động đầu tư công, vốn xã hội và thực hiện các hình thức hợp tác theo quy định tạo điều kiện đẩy nhanh hơn nữa các dự án. Cùng với phát triển giao thông liên vùng, thành phố tiếp tục chỉnh trang kênh rạch, cải thiện môi trường và mở rộng không gian công cộng.",
+          "Năm 2026, TPHCM khởi công, triển khai nhiều dự án hạ tầng quan trọng, trong đó có đường vượt biển Cần Giờ - Vũng Tàu, tuyến chính cao tốc TPHCM - Mộc Bài, cao tốc đô thị Hồ Tràm - Cảng hàng không quốc tế Long Thành, cầu đường Bình Tiên và các dự án liên quan đến Vành đai 4. Những công trình ở các giai đoạn chuẩn bị, khởi công và thi công khác nhau được triển khai nhằm tăng kết nối giữa các khu vực của Thành phố và liên vùng.",
+          "Thành phố đồng thời triển khai các dự án mở rộng quốc lộ, nút giao và các trục đường kết nối cảng biển, khu công nghiệp, đô thị. Việc huy động đầu tư công, vốn xã hội và thực hiện các hình thức hợp tác theo quy định tạo điều kiện đẩy nhanh hơn nữa các dự án. Cùng với phát triển giao thông liên vùng, Thành phố tiếp tục chỉnh trang kênh rạch, cải thiện môi trường và mở rộng không gian công cộng.",
           "Đến tháng 10-2026, dự án Tham Lương - Bến Cát - rạch Nước Lên đã hoàn thành các hạng mục gồm khoảng 48 km đường dọc hai bờ và 62 km kè; toàn dự án khi đó chưa đưa vào khai thác, dự kiến hoàn thành trong năm 2027. Thành phố đã ban hành quyết định thành lập Khu Thương mại tự do TPHCM gắn với cảng Cái Mép Hạ, tạo cơ sở pháp lý để triển khai các bước đầu tư, phát triển logistics và kinh tế biển.",
           "Từ những tuyến đường, công trình chỉnh trang đang triển khai đến các dự án kết nối hướng biển, dấu ấn hạ tầng năm 2026 là bước mở rộng không gian phát triển, đồng thời hướng tới giải quyết nhu cầu đi lại và cải thiện môi trường sống của người dân khi các công trình hoàn thành."
         ],
         photos: [
           { id: "", file: "Vanh-dai-3-tphcm.webp", caption: "Tuyến Vành đai 3 TPHCM (đoạn từ nút giao với cao tốc TPHCM – Long Thành - Dầu Giây đến nút giao Tân Vạn) thuộc Dự án đường Vành đai 3 đoạn qua TPHCM, đã thông xe vào ngày 28-12-2026. Trong ảnh: Toàn tuyến Vành đai 3 nhìn từ trên cao. Ảnh: HOÀNG HÙNG" },
-          { id: "", file: "cau-can-gio-319-8929.webp", altFile: "cau-can-gio-319-8929.webp", caption: "Phối cảnh cầu đường vượt biển kết nối Cần Giờ - Vũng Tàu. Ảnh: VINGROUP" },
+          { id: "", file: "6-1_c302050e.webp", altFile: "6-1.webp|6-1.jpg", objectPosition: "50% 35%", caption: "Tàu metro số 1 Bến Thành - Suối Tiên chạy trên đường ray đoạn qua sông Sài Gòn. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "cau-can-gio-319-8929.webp", altFile: "cau-can-gio-319-8929.jpg.webp", caption: "Phối cảnh cầu đường vượt biển kết nối Cần Giờ - Vũng Tàu. Ảnh: VINGROUP" },
+          { id: "", file: "6-2_0db63ce5.webp", altFile: "6-2.webp|6-2.jpg", objectPosition: "50% 50%", caption: "Tàu ZIM SHENZHEN vào bến chung giữa Cảng Quốc tế Cái Mép và Cảng Tân Cảng - Cái Mép Thị Vải. Ảnh: THÀNH HUY" },
           { id: "", file: "DJI_0026_Original.webp", caption: "Tàu container quốc tế làm hàng tại cảng Cái Mép, TPHCM. Ảnh: HOÀNG HÙNG" }
         ]
       },
@@ -1155,11 +1185,13 @@
         ],
         paragraphs: [
           "Trong năm 2026, TPHCM phê duyệt Đề án phát triển Đô thị Khoa học Công nghệ Bắc Thành phố và Đề án xây dựng mới các khu công nghệ số tập trung. Đây là bước chuẩn bị nền tảng tổ chức không gian nghiên cứu, đào tạo, sản xuất công nghệ cao theo hướng liên kết các viện nghiên cứu, trường đại học và doanh nghiệp, thay cho phát triển từng dự án riêng lẻ.",
-          "Theo định hướng, mạng lưới khu công nghệ số tập trung có 11 vị trí trọng điểm, quy mô khoảng 1.231,5ha, ưu tiên các lĩnh vực trí tuệ nhân tạo, bán dẫn, vi mạch, dữ liệu lớn, điện toán đám mây, an ninh mạng và phần mềm.",
-          "Đô thị Khoa học Công nghệ Bắc TPHCM được định hướng có vùng lõi khoảng 220ha, gắn nghiên cứu - phát triển với đào tạo và chuyển giao công nghệ.",
-          "Trong năm, thành phố đã phê duyệt quy hoạch chi tiết tỷ lệ 1/500 Khu Công nghệ số tập trung Bình Dương (15,47ha) và có chủ trương chuyển đổi công năng Trung tâm Hành chính tỉnh Bình Dương (trước đây) thành Trung tâm Khoa học Công nghệ. Các đề án tạo cơ sở hình thành hệ sinh thái khoa học công nghệ, thu hút nhân lực chất lượng cao và doanh nghiệp công nghệ trong những giai đoạn tiếp theo."
+          "Theo định hướng, mạng lưới khu công nghệ số tập trung có 11 vị trí trọng điểm, quy mô khoảng 1.231,5 ha, ưu tiên các lĩnh vực trí tuệ nhân tạo, bán dẫn, vi mạch, dữ liệu lớn, điện toán đám mây, an ninh mạng và phần mềm. Các vị trí và quy mô này là nội dung quy hoạch, chưa phải diện tích đã hoàn thành đầu tư.",
+          "Đô thị Khoa học Công nghệ Bắc TPHCM được định hướng có vùng lõi khoảng 220 ha, gắn nghiên cứu - phát triển với đào tạo và chuyển giao công nghệ.",
+          "Trong năm, Thành phố đã phê duyệt quy hoạch chi tiết tỷ lệ 1/500 Khu Công nghệ số tập trung Bình Dương (15,47 ha) và có chủ trương chuyển đổi công năng Trung tâm Hành chính tỉnh Bình Dương (trước đây) thành Trung tâm Khoa học Công nghệ. Các đề án tạo cơ sở hình thành hệ sinh thái khoa học công nghệ, thu hút nhân lực chất lượng cao và doanh nghiệp công nghệ trong những giai đoạn tiếp theo."
         ],
         photos: [
+          { id: "", file: "7-2_5b23e7da.webp", altFile: "7-2.webp|7-2.jpg", objectPosition: "50% 18%", caption: "Dây chuyền sản xuất linh kiện phụ trợ của Công ty TNHH Sản xuất và Thương mại Cát Thái, phường Long Phước, TPHCM. Ảnh: HOÀNG HÙNG" },
+          { id: "", file: "7-1_6ee3b18b.webp", altFile: "7-1.webp|7-1.jpg", objectPosition: "50% 18%", caption: "Ứng dụng công nghệ tự động hóa trong dây chuyền sản xuất tại TPHCM." },
           { id: "", file: "HUNG0461.webp", caption: "Ảnh: HOÀNG HÙNG" },
           { id: "", file: "HUNG0221.webp", caption: "Ảnh: HOÀNG HÙNG" },
           { id: "", file: "IMG_4843.webp", caption: "Ảnh: HOÀNG HÙNG" }
@@ -1179,9 +1211,9 @@
         highlightIdxs: [],
         paragraphs: [
           "Năm 2026, TPHCM triển khai các chính sách chăm lo người dân theo hướng giảm chi phí thiết yếu, đồng thời nâng chất lượng trường lớp, chăm sóc sức khỏe, môi trường sống và đời sống tinh thần. Việc miễn học phí, tổ chức cho học sinh mượn sách giáo khoa miễn phí qua thư viện trường học theo nhu cầu và hỗ trợ 100% giá vé trên 134 tuyến xe buýt từ ngày 1-7 đến hết ngày 31-12-2026 góp phần giảm gánh nặng chi tiêu, tạo thuận lợi cho việc học tập, đi lại của người dân và các em học sinh, sinh viên.",
-          "Cùng với các chính sách hỗ trợ, chiến dịch thi đua 150 ngày đêm đã hoàn thành, bàn giao và đưa vào sử dụng 1.027 phòng học mới trước năm học 2026-2027. Đến hết tháng 11, thành phố ghi nhận 10.519.458 người được khám sức khỏe, khám sàng lọc hoặc cập nhật thông tin sức khỏe, đạt 81,9% dân số. Thành phố tiếp tục củng cố y tế cơ sở, từng bước phát triển hệ thống chăm sóc đa tầng, đa cực, đa trung tâm, kết nối chăm sóc ban đầu với điều trị chuyên sâu, nhất là tại các địa bàn xa trung tâm, biển đảo.",
-          "Chăm lo đời sống còn thể hiện qua các công trình xanh do cộng đồng cùng xây dựng, giữ gìn. Theo kết quả tổng hợp đến ngày 27-11, thành phố trồng 480.913 cây xanh, hình thành 359 Vườn cây Đại đoàn kết, 88 tuyến đường xanh, đường hoa và 35 công viên Đại đoàn kết; diện tích phủ xanh được báo cáo tăng thêm hơn một triệu mét vuông. Phong trào huy động Mặt trận, đoàn thể, trường học, cơ sở tôn giáo và người dân tham gia, góp phần cải thiện cảnh quan, tạo thêm nơi sinh hoạt chung.",
-          "Cùng với chăm lo đời sống vật chất, nhiều hoạt động văn hóa góp phần đáp ứng nhu cầu hưởng thụ tinh thần của người dân. Các chương trình nghệ thuật như “Tổ quốc trong tim” 2026, “V Concert 2026 - Trái tim phương Nam”, Hò Dô (HOZO) 2026 và “SAY HI 2027” (diễn ra ngày 26-12-2026) được tổ chức trên địa bàn thành phố với sự tham gia của nhiều đơn vị.",
+          "Cùng với các chính sách hỗ trợ, chiến dịch thi đua 150 ngày đêm đã hoàn thành, bàn giao và đưa vào sử dụng 1.027 phòng học mới trước năm học 2026-2027. Đến hết tháng 11, Thành phố ghi nhận 10.519.458 người được khám sức khỏe, khám sàng lọc hoặc cập nhật thông tin sức khỏe, đạt 81,9% dân số. Thành phố tiếp tục củng cố y tế cơ sở, từng bước phát triển hệ thống chăm sóc đa tầng, đa cực, đa trung tâm, kết nối chăm sóc ban đầu với điều trị chuyên sâu, nhất là tại các địa bàn xa trung tâm, biển, đảo.",
+          "Chăm lo đời sống còn thể hiện qua các công trình xanh do cộng đồng cùng xây dựng, giữ gìn. Theo kết quả tổng hợp đến ngày 27-11, Thành phố trồng 480.913 cây xanh, hình thành 359 Vườn cây Đại đoàn kết, 88 tuyến đường xanh, đường hoa và 35 công viên Đại đoàn kết; diện tích phủ xanh được báo cáo tăng thêm hơn một triệu mét vuông. Phong trào huy động Mặt trận, đoàn thể, trường học, cơ sở tôn giáo và người dân tham gia, góp phần cải thiện cảnh quan, tạo thêm nơi sinh hoạt chung.",
+          "Cùng với chăm lo đời sống vật chất, nhiều hoạt động văn hóa góp phần đáp ứng nhu cầu hưởng thụ tinh thần của người dân. Các chương trình nghệ thuật như “Tổ quốc trong tim” 2026, “V Concert 2026 - Trái tim phương Nam”, Hò Dô (HOZO) 2026 và “SAY HI 2027” (diễn ra ngày 26-12-2026) được tổ chức trên địa bàn Thành phố với sự tham gia của nhiều đơn vị.",
           "Nổi bật là hoạt động hưởng ứng Ngày Văn hóa Việt Nam (24-11) gắn với Ngày hội Đại đoàn kết toàn dân tộc và Tuần Văn hóa - Đại đoàn kết (18 đến 24-11), được triển khai tại 168 phường, xã, đặc khu. Các chương trình nghệ thuật, triển lãm, hội sách, trải nghiệm di sản và sinh hoạt văn hóa tại khu dân cư mở rộng cơ hội tham gia, thưởng thức, gìn giữ bản sắc văn hóa dân tộc, tăng sự gắn kết trong cộng đồng."
         ],
         artPhotosCaption: "Các chương trình nghệ thuật như “Tổ quốc trong tim” 2026, “V Concert 2026 - Trái tim phương Nam”, Hò Dô (HOZO) 2026... được tổ chức tại TPHCM đã góp phần đáp ứng nhu cầu hưởng thụ tinh thần của người dân. Ảnh: HOÀNG TRIỀU",
@@ -1192,26 +1224,27 @@
           { id: "", file: "08_tlq_ccdb09b9.webp", altFile: "08 tlq.webp", objectPosition: "50% 18%", caption: "Bí thư Thành uỷ TPHCM Trần Lưu Quang trao tặng vé máy bay, tàu xe đưa công nhân, lao động về quê đón tết 2027. Ảnh: VIỆT DŨNG" },
           { id: "", file: "Học sinh 24.webp", objectPosition: "50% 20%", caption: "Học sinh TPHCM rạng rỡ với những bộ sách giáo khoa mới trong năm học miễn học phí và mượn sách giáo khoa miễn phí qua thư viện trường học. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Khám sức khỏe miễn phí 3.webp", objectPosition: "50% 20%", caption: "Đội ngũ y bác sĩ khám sức khỏe miễn phí tận nhà cho người cao tuổi tại phường Phú Định. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "8-1_3377edaa.webp", altFile: "8-1.webp|8-1.jpg", objectPosition: "50% 50%", caption: "Người dân vui mừng chính sách hỗ trợ 100% giá vé trên 134 tuyến xe buýt. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Người dân đi xe buýt miễn phí. 1.webp", objectPosition: "50% 20%", caption: "Người dân hào hứng trải nghiệm chính sách hỗ trợ 100% giá vé trên 134 tuyến xe buýt. Ảnh: HOÀNG TRIỀU" }
         ]
       },
       {
         num: "09",
         id: "dau-an-09",
-        short: "Giữ vững an ninh, trật tự - Giữ bình yên cho thành phố",
+        short: "Giữ vững an ninh, trật tự - Giữ bình yên cho Thành phố",
         layout: "editorial",
         accent: "#0D9488",
         accentDark: "#115E59",
         tintBg: "#F0FDFA",
         bgGradient: "linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%)",
         titleMain: "Giữ vững an ninh, trật tự",
-        titleSub: "Giữ bình yên cho thành phố",
+        titleSub: "Giữ bình yên cho Thành phố",
         highlightIdxs: [1],
         kpis: [],
         paragraphs: [
-          "Năm 2026, TPHCM tập trung giữ vững an ninh, trật tự, phòng ngừa và xử lý tội phạm, trong đó chú trọng công tác phòng, chống ma túy từ cơ sở. Triển khai Nghị quyết 02-NQ/TU của Thành ủy, thành phố kết hợp đấu tranh với tội phạm ma túy, quản lý người nghiện, tổ chức cai nghiện và hỗ trợ tái hòa nhập cộng đồng.",
-          "Theo báo cáo của UBND Thành phố, từ ngày 15-12-2025 đến 14-11-2026, Công an TPHCM đã khám phá, xử lý 6.936 vụ liên quan đến ma túy với 19.548 đối tượng; tình hình tội phạm ma túy vẫn còn phức tạp, đòi hỏi tiếp tục kiên trì phòng ngừa, đấu tranh.",
-          "Thành phố triển khai thử nghiệm hệ thống giám sát, chỉ đạo, điều hành đến 168 phường, xã, đặc khu; phát triển các điểm tuyên truyền, giáo dục cộng đồng về phòng, chống ma túy, kết hợp xử lý vi phạm pháp luật và thông tin sai sự thật trên không gian mạng. Đồng thời, thành phố thực hiện các giải pháp bảo đảm trật tự an toàn giao thông, phòng cháy, chữa cháy và cứu nạn, cứu hộ, tăng cường ứng dụng công nghệ trong phục vụ người dân.",
+          "Năm 2026, TPHCM tập trung giữ vững an ninh, trật tự, phòng ngừa và xử lý tội phạm, trong đó chú trọng công tác phòng, chống ma túy từ cơ sở. Triển khai Nghị quyết số 02-NQ/TU của Thành ủy, Thành phố kết hợp đấu tranh với tội phạm ma túy, quản lý người nghiện, tổ chức cai nghiện và hỗ trợ tái hòa nhập cộng đồng.",
+          "Theo báo cáo của UBND Thành phố, trong kỳ từ ngày 15-12-2025 đến 14-11-2026, Công an TPHCM đã khám phá, xử lý 6.936 vụ liên quan đến ma túy với 19.548 đối tượng; tình hình tội phạm ma túy vẫn còn phức tạp, đòi hỏi tiếp tục kiên trì phòng ngừa, đấu tranh.",
+          "Thành phố triển khai thử nghiệm hệ thống giám sát, chỉ đạo, điều hành đến 168 phường, xã, đặc khu; phát triển các điểm tuyên truyền, giáo dục cộng đồng về phòng, chống ma túy, kết hợp xử lý vi phạm pháp luật và thông tin sai sự thật trên không gian mạng. Đồng thời, Thành phố thực hiện các giải pháp bảo đảm trật tự, an toàn giao thông, phòng cháy, chữa cháy và cứu nạn, cứu hộ, tăng cường ứng dụng công nghệ trong phục vụ người dân.",
           "Mục tiêu xây dựng TPHCM không ma túy vào năm 2030 gắn với trách nhiệm của từng địa bàn và sự tham gia của gia đình, nhà trường, khu dân cư. Hiệu quả được thể hiện bằng chuyển biến thực tế về an ninh, an toàn và chất lượng cuộc sống của người dân."
         ],
         photos: [
@@ -1234,18 +1267,20 @@
         titleSub: "Kết nối nguồn lực, nâng vị thế TPHCM",
         highlightIdxs: [1],
         paragraphs: [
-          "Du lịch là lĩnh vực tăng trưởng nổi bật của TPHCM với tổng thu năm 2026 ước đạt 330.000 tỷ đồng, tăng 18,5% so với năm 2025. Tại Giải thưởng Du lịch thế giới (World Travel Awards) năm 2026, thành phố lần đầu được vinh danh “Điểm đến thành phố hàng đầu thế giới”.",
-          "Không gian phát triển mới kết nối du lịch đô thị, văn hóa - lịch sử với biển đảo, sinh thái, nghỉ dưỡng và chăm sóc sức khỏe, mở rộng lựa chọn cho du khách.",
-          "Các sự kiện thể thao lớn góp phần thúc đẩy kinh tế du lịch và dịch vụ. Theo báo cáo đánh giá tác động kinh tế của đơn vị phối hợp với Sở Văn hóa và Thể thao, Đại hội Thể thao toàn quốc lần thứ X tổ chức tại TPHCM tạo ra ước khoảng 76.078 đêm phòng lưu trú; chi tiêu trực tiếp của các đoàn thể thao và khán giả ngoại tỉnh ước khoảng 148 tỷ đồng. Đoàn thể thao Thành phố giành 197 huy chương vàng, trở lại vị trí nhất toàn đoàn sau 24 năm, góp phần quảng bá điểm đến và khuyến khích phong trào rèn luyện thể thao.",
-          "Trong năm, lãnh đạo TPHCM dẫn đầu hoặc tham gia 30 chuyến công tác nước ngoài, thành phố đón hơn 160 đoàn lãnh đạo và đối tác quốc tế, ký kết 12 văn kiện hợp tác cấp Thành phố. Cùng với Diễn đàn Kinh tế Mùa thu và Đối thoại Hữu nghị, các hoạt động đối ngoại hướng tới thúc đẩy hợp tác về thương mại, đầu tư, du lịch, khoa học công nghệ và đổi mới sáng tạo.",
-          "Năm 2026, thu hút đầu tư trực tiếp nước ngoài trên địa bàn thành phố ước đạt khoảng 22 tỷ USD. Các hoạt động đối ngoại tiếp tục góp phần kết nối đối tác, giới thiệu lợi thế về không gian phát triển mới và mở rộng cơ hội hợp tác quốc tế. Những kết quả này củng cố vai trò của TPHCM trong mạng lưới giao thương và hợp tác khu vực."
+          "Du lịch là lĩnh vực tăng trưởng nổi bật của TPHCM với tổng thu năm 2026 ước đạt 330.000 tỷ đồng, tăng 18,5% so với năm 2025. Tại Giải thưởng Du lịch thế giới (World Travel Awards) năm 2026, Thành phố lần đầu được vinh danh “Điểm đến thành phố hàng đầu thế giới”.",
+          "Không gian phát triển mới kết nối du lịch đô thị, văn hóa - lịch sử với biển, đảo, sinh thái, nghỉ dưỡng và chăm sóc sức khỏe, mở rộng lựa chọn cho du khách.",
+          "Các sự kiện thể thao lớn góp phần thúc đẩy kinh tế du lịch và dịch vụ. Theo báo cáo đánh giá tác động kinh tế của đơn vị phối hợp với Sở Văn hóa và Thể thao, Đại hội Thể thao toàn quốc lần thứ X tổ chức tại TPHCM tạo ra ước khoảng 76.078 đêm phòng lưu trú; chi tiêu trực tiếp của các đoàn thể thao và khán giả ngoại tỉnh ước khoảng 148 tỷ đồng. Đoàn thể thao Thành phố giành 197 huy chương vàng, trở lại vị trí nhất toàn đoàn sau 24 năm, đồng thời góp phần quảng bá điểm đến và khuyến khích phong trào rèn luyện thể thao.",
+          "Trong năm, lãnh đạo TPHCM dẫn đầu hoặc tham gia 30 chuyến công tác nước ngoài, Thành phố đón hơn 160 đoàn lãnh đạo và đối tác quốc tế, ký kết 12 văn kiện hợp tác cấp Thành phố. Cùng với Diễn đàn Kinh tế Mùa thu và Đối thoại Hữu nghị, các hoạt động đối ngoại hướng tới thúc đẩy hợp tác về thương mại, đầu tư, du lịch, khoa học công nghệ và đổi mới sáng tạo.",
+          "Năm 2026, thu hút đầu tư trực tiếp nước ngoài trên địa bàn Thành phố ước đạt khoảng 22 tỷ USD. Các hoạt động đối ngoại tiếp tục góp phần kết nối đối tác, giới thiệu lợi thế về không gian phát triển mới và mở rộng cơ hội hợp tác quốc tế. Những kết quả này củng cố vai trò của TPHCM trong mạng lưới giao thương và hợp tác khu vực."
         ],
         photos: [
           { id: "", file: "Du khách tham quan TPHCM trên xe buýt 2 tầng. Ảnh HOÀNG TRIỀU_1.webp", objectPosition: "50% 25%", caption: "Du khách quốc tế thích thú khám phá đô thị TPHCM trên xe buýt 2 tầng. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Du khách tham quan TPHCM - ảnh Hoàng Triều_1.webp", objectPosition: "50% 25%", caption: "Du khách trải nghiệm du lịch đường sông ngắm toàn cảnh đô thị hiện đại dọc sông Sài Gòn. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Du khách tại Bảo tàng TPHCM. Ảnh HOÀNG TRIỀU.webp", objectPosition: "50% 25%", caption: "Du khách tham quan, tìm hiểu di sản kiến trúc và lịch sử tại Bảo tàng TPHCM. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "9-2_a020f9cc.webp", altFile: "9-2.webp|9-2.jpg", objectPosition: "50% 15%", caption: "Du khách trải nghiệm đan lá dừa truyền thống tại Bảo tàng TPHCM. Ảnh: HOÀNG TRIỀU" },
           { id: "", file: "Khai mạc 1.webp", caption: "Lễ Khai mạc Đại hội Thể thao toàn quốc lần thứ X năm 2026 hoành tráng tại TPHCM. Ảnh: HOÀNG TRIỀU" },
-          { id: "", file: "10_du_xa_e206b874.webp", altFile: "10 du xa.webp", objectPosition: "58% 20%", caption: "Tại Đại hội, vận động viên Nguyễn Thị Hải Yến đã giành vị trí cao nhất ở nội dung xà lệch. Ảnh: HOÀNG TRIỀU" }
+          { id: "", file: "10_du_xa_e206b874.webp", altFile: "10 du xa.webp", objectPosition: "58% 20%", caption: "Tại Đại hội, vận động viên Nguyễn Thị Hải Yến đã giành vị trí cao nhất ở nội dung xà lệch. Ảnh: HOÀNG TRIỀU" },
+          { id: "", file: "9-4_bd47c871.webp", altFile: "9-4.webp|9-4.jpg", objectPosition: "50% 20%", caption: "Cầu lông TPHCM vỡ òa cảm xúc với cú đúp huy chương vàng đầy thuyết phục tại Đại hội Thể thao toàn quốc lần thứ X năm 2026. Ảnh: HOÀNG TRIỀU" }
         ]
       }
     ];
@@ -1418,7 +1453,7 @@
         <div
           id="spotlight-gallery-${m.num}"
           data-spotlight-gallery="${m.num}"
-          class="reveal bg-white rounded-3xl border shadow-md p-3.5 sm:p-5 mt-7 select-none"
+          class="reveal bg-white rounded-3xl border shadow-md p-3.5 sm:p-5 my-7 select-none"
           style="background-color:#FFFFFF;border-color:${m.accent}38;-webkit-user-select:none;user-select:none;"
         >
           <figure class="group flex flex-col">
@@ -1948,6 +1983,211 @@
       window.addEventListener("resize", syncCarouselsLayout, { passive: true });
     }
 
+    // DẢI ẢNH CUỘN NGANG FILMSTRIP (Horizontal Snap Filmstrip + nút Trái/Phải + tự trượt 5s — Dấu ấn 06)
+    const filmstripAutoState = {};
+
+    function buildFilmstripGallery(m) {
+      const photos = m.photos || [];
+      if (!photos.length) return "";
+      filmstripAutoState[m.num] = { timer: null, paused: false, inView: true, total: photos.length };
+
+      return `
+        <div
+          id="filmstrip-gallery-${m.num}"
+          data-filmstrip-gallery="${m.num}"
+          class="reveal mt-7 min-w-0"
+        >
+          <div class="flex items-center justify-between gap-3 mb-3.5">
+            <span class="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-sky-900/80" style="color:#075985;">
+              Bộ ảnh hạ tầng chiến lược &amp; hướng biển (${photos.length} ảnh)
+            </span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="scrollFilmstrip('${m.num}', -1)"
+                class="w-9 h-9 rounded-full bg-white border border-sky-200 shadow-sm flex items-center justify-center transition hover:bg-sky-50 cursor-pointer"
+                style="background-color:#FFFFFF;color:#075985;"
+                aria-label="Xem ảnh trước"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button
+                type="button"
+                onclick="scrollFilmstrip('${m.num}', 1)"
+                class="w-9 h-9 rounded-full bg-white border border-sky-200 shadow-sm flex items-center justify-center transition hover:bg-sky-50 cursor-pointer"
+                style="background-color:#FFFFFF;color:#075985;"
+                aria-label="Xem ảnh tiếp theo"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="filmstrip-track-${m.num}"
+            class="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2 items-stretch"
+            style="touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;"
+            role="region"
+            aria-label="Dải ảnh hạ tầng chiến lược"
+          >
+            ${photos.map((p, idx) => {
+              const rawCap = (p.caption || "").trim();
+              const safeCap = escapeHtmlAttr(rawCap);
+              const encFile = encodeURIComponent(p.file || "");
+              const encAltFile = encodeURIComponent(p.altFile || "");
+              const badgeLabel = `${String(idx + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
+              return `
+                <figure
+                  data-filmstrip-card="${m.num}"
+                  class="group w-[82%] sm:w-[62%] lg:w-[46%] shrink-0 snap-start bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col"
+                  style="background-color:#FFFFFF;"
+                >
+                  <button
+                    type="button"
+                    onclick="openLightbox('${m.num}', ${idx})"
+                    class="relative block w-full aspect-[16/10] overflow-hidden bg-slate-100 cursor-zoom-in text-left select-none shrink-0"
+                    style="background-color:#F1F5F9;color:#1E293B;"
+                    aria-label="${rawCap ? `Phóng to ảnh: ${safeCap}` : `Phóng to ảnh ${idx + 1}`}"
+                  >
+                    <img
+                      src="${getImgSrc(p, false)}"
+                      alt="${safeCap}"
+                      width="1600"
+                      height="1000"
+                      draggable="false"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      data-stage="0"
+                      onload="notifyIframeResize()"
+                      onerror="handleImgFallback(this, '${encFile}', '${p.id || ''}', false, '${encAltFile}')"
+                      class="w-full h-full object-cover pointer-events-none transition-transform duration-500 group-hover:scale-105"
+                      style="object-position:${escapeHtmlAttr(p.objectPosition || '50% 50%')};"
+                    />
+                    <span
+                      class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full num-font text-xs font-bold pointer-events-none"
+                      style="background-color:rgba(7,89,133,0.88);color:#FFFFFF;"
+                    >${badgeLabel}</span>
+                    <span
+                      class="zoom-hover-badge absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                      style="background-color:rgba(15,23,42,0.76);color:#FFFFFF;"
+                      aria-hidden="true"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    </span>
+                  </button>
+                  ${rawCap ? `
+                    <figcaption class="px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center" style="background-color:#FFFFFF;color:#475569;">
+                      ${rawCap}
+                    </figcaption>
+                  ` : ""}
+                </figure>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function scrollFilmstrip(milestoneNum, dir, isAuto = false) {
+      const track = document.getElementById(`filmstrip-track-${milestoneNum}`);
+      if (!track) return;
+      const firstCard = track.querySelector(`[data-filmstrip-card="${milestoneNum}"]`);
+      const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : Math.max(track.clientWidth * 0.6, 300);
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll <= 4) return;
+
+      if (dir > 0 && track.scrollLeft >= maxScroll - 16) {
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      } else if (dir < 0 && track.scrollLeft <= 16) {
+        track.scrollTo({ left: maxScroll, behavior: "smooth" });
+      } else {
+        track.scrollBy({ left: dir * step, behavior: "smooth" });
+      }
+
+      if (!isAuto) {
+        startFilmstripTimer(milestoneNum);
+      }
+    }
+
+    function startFilmstripTimer(milestoneNum) {
+      const state = filmstripAutoState[milestoneNum];
+      if (!state || state.total < 2) return;
+      if (state.timer) clearInterval(state.timer);
+      state.timer = setInterval(() => {
+        if (document.hidden || !state.inView || state.paused) return;
+        const lbModal = document.getElementById("lightbox-modal");
+        const lbOpen = lbModal ? lbModal.classList.contains("open") : false;
+        if (lbOpen) return;
+        scrollFilmstrip(milestoneNum, 1, true);
+      }, 5000);
+    }
+
+    function initFilmstripAutoplay() {
+      const filmstripObserver = typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              const num = entry.target.dataset.filmstripGallery;
+              const st = filmstripAutoState[num];
+              if (st) st.inView = entry.isIntersecting;
+            });
+          }, { threshold: 0.1 })
+        : null;
+
+      document.querySelectorAll("[data-filmstrip-gallery]").forEach(el => {
+        const num = el.dataset.filmstripGallery;
+        const state = filmstripAutoState[num];
+        if (!state) return;
+
+        if (filmstripObserver) {
+          state.inView = false;
+          filmstripObserver.observe(el);
+        } else {
+          state.inView = true;
+        }
+
+        el.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") state.paused = true;
+        });
+        el.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") state.paused = false;
+        });
+
+        const track = document.getElementById(`filmstrip-track-${num}`);
+        if (track) {
+          track.addEventListener("pointerdown", () => { state.paused = true; }, { passive: true });
+          const resumeTouch = () => {
+            state.paused = false;
+            startFilmstripTimer(num);
+          };
+          track.addEventListener("pointerup", resumeTouch, { passive: true });
+          track.addEventListener("pointercancel", resumeTouch, { passive: true });
+        }
+
+        startFilmstripTimer(num);
+      });
+
+      const syncFilmstripsView = () => {
+        const viewH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const fullHeightIframe = isFullHeightIframeMode();
+        document.querySelectorAll("[data-filmstrip-gallery]").forEach(el => {
+          const num = el.dataset.filmstripGallery;
+          const state = filmstripAutoState[num];
+          if (!state) return;
+          if (fullHeightIframe) {
+            state.inView = true;
+          } else {
+            const rect = el.getBoundingClientRect();
+            state.inView = rect.height > 0 && rect.top < viewH && rect.bottom > 0;
+          }
+        });
+      };
+
+      syncFilmstripsView();
+      window.addEventListener("load", syncFilmstripsView, { passive: true });
+      window.addEventListener("resize", syncFilmstripsView, { passive: true });
+    }
+
     // DẢI ẢNH XẾP QUẠT MỞ RỘNG (Interactive Expandable Accordion + tự động luân phiên 5s trên Desktop - Dấu ấn 07)
     const accordionActiveState = {};
     const accordionAutoState = {};
@@ -1957,10 +2197,11 @@
       if (!photos.length) return "";
       accordionActiveState[m.num] = 0;
       accordionAutoState[m.num] = { timer: null, paused: false, inView: true, total: photos.length };
+      const firstCap = (photos[0] && photos[0].caption || "").trim();
 
       return `
         <div class="reveal mt-7 min-w-0">
-          <!-- Desktop (lg+): 3 thẻ ảnh xếp quạt mở rộng mượt mà -->
+          <!-- Desktop (lg+): Thẻ ảnh xếp quạt mở rộng mượt mà (5 ảnh, ảnh active mở rộng 3.2x) -->
           <div
             id="accordion-gallery-${m.num}"
             data-accordion-gallery="${m.num}"
@@ -2016,24 +2257,16 @@
                     style="background:linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.52) 100%);"
                   ></div>
 
-                  <!-- Thanh chú thích gọn đẹp ở góc dưới phải (tác giả + nút Phóng to) -->
-                  <div
-                    class="accordion-caption-bar absolute right-3 bottom-3 z-10 rounded-full pl-3.5 pr-1.5 py-1.5 border border-white/85 shadow-lg inline-flex items-center gap-2.5 max-w-[calc(100%-1.5rem)]"
-                    style="background-color:rgba(255,255,255,0.95);color:#1E293B;"
-                  >
-                    ${hasCap ? `
-                      <span class="text-[13.5px] font-semibold text-slate-700 truncate min-w-0" style="color:#334155;">
-                        ${rawCap}
-                      </span>
-                    ` : ""}
+                  <!-- Nút Phóng to gọn đẹp ở góc dưới phải trên ảnh đang mở rộng -->
+                  <div class="accordion-caption-bar absolute right-3 bottom-3 z-10">
                     <button
                       type="button"
                       onclick="event.stopPropagation(); openLightbox('${m.num}', ${idx})"
-                      class="shrink-0 w-7 h-7 rounded-full inline-flex items-center justify-center border border-violet-200 shadow-sm transition cursor-pointer"
-                      style="background-color:#F5F3FF;color:#4C1D95;"
+                      class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-white/85 shadow-lg transition cursor-pointer"
+                      style="background-color:rgba(255,255,255,0.95);color:#4C1D95;"
                       aria-label="Phóng to ảnh ${idx + 1}"
                     >
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                     </button>
                   </div>
                 </div>
@@ -2041,9 +2274,24 @@
             }).join("")}
           </div>
 
-          <!-- Mobile & Tablet (< lg): Lưới 1-3 cột tỷ lệ 16:10 với chú thích rõ ràng bên dưới -->
-          <div class="grid grid-cols-1 ${photos.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4 lg:hidden">
-            ${photos.map((p, idx) => buildPhotoCard(p, m.num, idx, "aspect-[16/10]")).join("")}
+          <!-- Thanh chú thích đầy đủ 100% đặt ngay dưới dải Accordion (Desktop lg+) -->
+          <div
+            id="accordion-caption-${m.num}"
+            class="hidden lg:block mt-3.5 px-5 py-3 rounded-2xl bg-white border border-violet-200/80 shadow-sm text-[14.5px] leading-relaxed text-slate-600 text-center"
+            style="background-color:#FFFFFF;color:#475569;${firstCap ? '' : 'display:none;'}"
+          >
+            ${firstCap}
+          </div>
+
+          <!-- Mobile & Tablet (< lg): 1 ảnh lớn trên + 2x2 bên dưới, không bị lẻ ảnh -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:hidden">
+            ${photos.map((p, idx) => buildPhotoCard(
+              p,
+              m.num,
+              idx,
+              idx === 0 ? "aspect-[16/9]" : "aspect-[16/10]",
+              idx === 0 ? "sm:col-span-2" : ""
+            )).join("")}
           </div>
         </div>
       `;
@@ -2055,6 +2303,13 @@
         const panelIdx = parseInt(panel.dataset.idx || "0", 10);
         panel.classList.toggle("is-active", panelIdx === idx);
       });
+      const captionEl = document.getElementById(`accordion-caption-${milestoneNum}`);
+      if (captionEl) {
+        const m = MILESTONES.find(x => x.num === milestoneNum);
+        const cap = (m && m.photos && m.photos[idx] && m.photos[idx].caption || "").trim();
+        captionEl.textContent = cap;
+        captionEl.style.display = cap ? "" : "none";
+      }
       if (resetTimer) {
         startAccordionTimer(milestoneNum);
       }
@@ -2359,7 +2614,7 @@
                 ${animatedNumHtml(92, 0, "", " nghị quyết")}
               </div>
               <div class="text-[13.5px] sm:text-[14.5px] text-slate-700 mt-1 leading-relaxed">
-                HĐND Thành phố đã ban hành triển khai thi hành Luật Phát triển đô thị tính đến kỳ họp thứ tám ngày 9&#8209;12&#8209;2026
+                Nghị quyết VBQPPL được HĐND Thành phố ban hành triển khai thi hành Luật Phát triển đô thị tính đến kỳ họp thứ tám ngày 9&#8209;12&#8209;2026
               </div>
             </div>
           </div>
@@ -2734,11 +2989,11 @@
                     <div class="w-full text-left space-y-2 text-[13px] text-[#3B0764] leading-relaxed">
                       <div class="flex items-start gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#7C3AED] shrink-0 mt-[7px]" aria-hidden="true"></span>
-                        <span>Vùng lõi <strong>Đô thị KHCN Bắc TPHCM khoảng 220ha</strong></span>
+                        <span>Vùng lõi <strong>Đô thị KHCN Bắc TPHCM khoảng 220 ha</strong></span>
                       </div>
                       <div class="flex items-start gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#7C3AED] shrink-0 mt-[7px]" aria-hidden="true"></span>
-                        <span>Khu CN số tập trung Bình Dương <strong>15,47ha</strong></span>
+                        <span>Khu CN số tập trung Bình Dương <strong>15,47 ha</strong></span>
                       </div>
                       <div class="flex items-start gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#7C3AED] shrink-0 mt-[7px]" aria-hidden="true"></span>
@@ -3201,34 +3456,21 @@
         </div>
       ` : "";
 
-      // DẤU ẤN 06: Văn bản 1 cột chuẩn đọc (max-w-4xl) + Khối 7 công trình hạ tầng chiến lược full-width + Dải 3 ảnh dàn ngang tràn màn hình (Full-bleed)
+      // DẤU ẤN 06: Văn bản 1 cột chuẩn đọc (max-w-4xl) + Khối 7 công trình hạ tầng chiến lược full-width + Dải ảnh cuộn ngang Filmstrip 5 ảnh
       if (isTopBottom06) {
-        const photos06 = m.photos || [];
-        const bodyHtml06 = `
-          <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-            ${formatVerbatimParagraphs(m.paragraphs, false, m)}
-          </div>
-          ${infraBlock ? `
-            <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-7 mt-6" style="background-color:#FFFFFF;">
-              ${infraBlock}
+        return {
+          bodyHtml: `
+            <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs, false, m)}
             </div>
-          ` : ""}
-        `;
-        const fullBleedHtml06 = photos06.length ? `
-          <div class="reveal w-full px-0 sm:px-3 lg:px-4 mt-7">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-stretch">
-              ${photos06.map((p, idx) => buildPhotoCard(
-                p,
-                m.num,
-                idx,
-                "aspect-[16/10]",
-                "h-full rounded-none sm:rounded-2xl",
-                "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
-              )).join("")}
-            </div>
-          </div>
-        ` : "";
-        return { bodyHtml: bodyHtml06, fullBleedHtml: fullBleedHtml06 };
+            ${infraBlock ? `
+              <div class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-7 mt-6" style="background-color:#FFFFFF;">
+                ${infraBlock}
+              </div>
+            ` : ""}
+            ${buildFilmstripGallery(m)}
+          `
+        };
       }
 
       // DẤU ẤN 01: Văn bản 1 cột chuẩn đọc (max-w-4xl) tách chèn 1 ảnh pháo hoa trước đoạn 5 + Khung ảnh lớn nền sáng tự trượt qua 3 hình
@@ -3349,7 +3591,7 @@
                 m.num,
                 sIdx + 1,
                 "aspect-[3/2]",
-                "h-full rounded-none",
+                "h-full rounded-none sm:rounded-2xl",
                 "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
               )).join("")}
             </div>
@@ -3438,38 +3680,50 @@
               ${buildDataWidget(m)}
             </div>
             <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs.slice(0, 3), false, m)}
-            </div>
-            ${artTrioHtml}
-            <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
-              ${formatVerbatimParagraphs(m.paragraphs.slice(3), false, m)}
+              ${formatVerbatimParagraphs(m.paragraphs.slice(0, 3), false, { ...m, highlightIdxs: [] })}
             </div>
             ${buildSpotlightGallery(m)}
+            <div class="reveal max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 sm:p-8 md:p-9" style="background-color:#FFFFFF;">
+              ${formatVerbatimParagraphs(m.paragraphs.slice(3), false, { ...m, highlightIdxs: [] })}
+            </div>
+            ${artTrioHtml}
           `
         };
       }
 
-      // DẤU ẤN 10: Chữ chuẩn đọc max-w-4xl -> Info 3 trụ cột -> Bento Grid 5 ảnh (1 lớn trái + 2x2 phải) trong max-w-7xl
+      // DẤU ẤN 10: Chữ chuẩn đọc max-w-4xl -> Info 3 trụ cột -> Bento 3 tầng 7 ảnh (1 lớn 16:9 + 3 ảnh du lịch + 3 ảnh thể thao)
       if (m.num === "10") {
         const bentoLeadPhoto = photos[0] || null;
-        const bentoGridPhotos = photos.slice(1, 5);
+        const bentoRow2Photos = photos.slice(1, 4);
+        const bentoRow3Photos = photos.slice(4, 7);
+        const bentoCaptionClass = "px-3.5 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center";
         const bentoGalleryHtml = bentoLeadPhoto ? `
           <div class="reveal mt-7">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-              <div class="lg:col-span-6 flex flex-col">
-                ${buildPhotoCard(bentoLeadPhoto, m.num, 0, "aspect-[16/11] lg:aspect-auto lg:flex-1", "h-full")}
-              </div>
-              <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-                ${bentoGridPhotos.map((p, gIdx) => buildPhotoCard(
+            ${buildPhotoCard(bentoLeadPhoto, m.num, 0, "aspect-[16/9]")}
+            ${bentoRow2Photos.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch mt-5">
+                ${bentoRow2Photos.map((p, gIdx) => buildPhotoCard(
                   p,
                   m.num,
                   gIdx + 1,
                   "aspect-[4/3]",
                   "h-full",
-                  "px-3 py-2.5 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+                  bentoCaptionClass
                 )).join("")}
               </div>
-            </div>
+            ` : ""}
+            ${bentoRow3Photos.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch mt-5">
+                ${bentoRow3Photos.map((p, gIdx) => buildPhotoCard(
+                  p,
+                  m.num,
+                  gIdx + 4,
+                  "aspect-[4/3]",
+                  "h-full",
+                  bentoCaptionClass
+                )).join("")}
+              </div>
+            ` : ""}
           </div>
         ` : "";
         return {
@@ -3485,7 +3739,7 @@
         };
       }
 
-      // DẤU ẤN 05: 2 cột 50/50 căn bằng đáy (Trái Info | Phải Chữ) + Ảnh 1 Panorama 21:9 Full-bleed + 2 ảnh phụ trong max-w-7xl
+      // DẤU ẤN 05: 2 cột 50/50 căn bằng đáy (Trái Info | Phải Chữ) + Ảnh 1 Panorama 21:9 Full-bleed + 3 ảnh triển lãm hàng ngang trong max-w-7xl
       const panoramaLead = photos[0] || null;
       const panoramaSubs = photos.slice(1);
       const fullBleedHtml = panoramaLead ? `
@@ -3501,8 +3755,15 @@
         </div>
       ` : "";
       const afterBleedHtml = panoramaSubs.length ? `
-        <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
-          ${panoramaSubs.map((p, sIdx) => buildPhotoCard(p, m.num, sIdx + 1, "aspect-[16/10]")).join("")}
+        <div class="reveal grid grid-cols-1 md:grid-cols-3 gap-5 mt-6 items-stretch">
+          ${panoramaSubs.map((p, sIdx) => buildPhotoCard(
+            p,
+            m.num,
+            sIdx + 1,
+            "aspect-[16/10]",
+            "h-full",
+            "px-4 py-3 text-center text-[13.5px] sm:text-[15px] leading-relaxed text-slate-600 bg-white flex-1 flex items-center justify-center"
+          )).join("")}
         </div>
       ` : "";
 
@@ -4167,6 +4428,7 @@
       renderPage();
       initAutoCarousels();
       initSpotlightAutoplay();
+      initFilmstripAutoplay();
       initAccordionAutoplay();
       initObservers();
       const heroBg = document.getElementById("hero-bg-img");
